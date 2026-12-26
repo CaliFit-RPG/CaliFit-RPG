@@ -139,7 +139,7 @@ export function diagnoseMissionDefeat(params: {
   } else if (onBoss && foePct <= 25) {
     tip = "Knapp! Heilung oder Schild im Kampf gezielt auslösen oder Waffe stärken.";
   } else {
-    tip = "Waffe oder Fähigkeiten aufwerten — oder frühere Missionen spielen.";
+    tip = "Waffe oder Fähigkeiten aufwerten oder frühere Missionen spielen.";
   }
   return { summary, tip };
 }

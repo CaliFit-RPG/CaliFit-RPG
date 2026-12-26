@@ -1,6 +1,6 @@
-# Bereitstellung des optionalen Legacy-Relays
+# Manuelle Bereitstellung per Wrangler-CLI
 
-> **Hinweis für Familien:** Diese Datei beschreibt nur den älteren manuellen Relay-Modus. Für den normalen Start nutzt bitte **[`docs/ADMIN-TUTORIAL.md`](../docs/ADMIN-TUTORIAL.md)** (1-Klick-Start mit reiner Cloudflare-D1-Lösung).
+> **Hinweis für Familien:** Diese Datei beschreibt die optionale manuelle Einrichtung über die Kommandozeile. Für den normalen 1-Klick-Start nutzt bitte **[`docs/ADMIN-TUTORIAL.md`](../docs/ADMIN-TUTORIAL.md)**.
 
 Dieses Blatt enthält keine echten Tokens, keine Konto-ID und keinen Datenbankinhalt. Platzhalter stehen in spitzen Klammern.
 

@@ -40,7 +40,7 @@ Eine ausführliche Schritt-für-Schritt-Anleitung (inkl. Handy-Installation, Bac
 
 - **Ein einziges Gerät reicht völlig:** Ihr braucht keine vier Handys. Spielt einfach zusammen am **Familien-PC im Browser**, auf einem **Familien-Tablet** oder auf einem **Eltern-Handy**. Alle wechseln mit einem Tipp über **Menü > Profil wechseln**.
 - **Tipp für gemeinsame Geräte:** Legt unter **Menü > Gruppe** eine 4-stellige **Geräte-PIN** fest, damit Kinder nicht versehentlich Einstellungen ändern oder Daten zurücksetzen.
-- **Eigene Handys (auch mit Google Family Link):** Öffnet im Menü **Familien-Sync** und schickt den **Einladungslink** per WhatsApp oder Signal an die anderen Geräte. Weil CaliFit RPG ohne Google-Anmeldung arbeitet, klappt das auch auf Kinderhandys mit **Google Family Link**. Falls dort eine Webseiten-Sperre aktiv ist, gebt einmalig eure eigene `.workers.dev`-Adresse (die ihr in Schritt 3 von Cloudflare bekommen habt) in Family Link frei.
+- **Eigene Handys (auch mit Google Family Link):** Öffnet im Menü **Familien-Sync** und schickt den **Einladungslink** per WhatsApp oder Signal an die anderen Geräte. Funktioniert auch auf Kinderhandys mit **Google Family Link**. Falls dort eine Webseiten-Sperre aktiv ist, gebt einmalig eure eigene `.workers.dev`-Adresse (die ihr in Schritt 3 von Cloudflare bekommen habt) in Family Link frei.
 
 ---
 

@@ -3,7 +3,7 @@
 Mit dieser Anleitung richtet ihr in wenigen Minuten eure eigene, kostenlose und private Version von **CaliFit RPG** ein.
 
 **Das Wichtigste vorab:**
-- **Nichts muss auf dem Computer installiert werden.** Kein Programmieren, keine komplizierten Google-Einstellungen. Alles läuft komplett online im Browser.
+- **Nichts muss auf dem Computer installiert werden.** Kein Programmieren, keine lokale Installation. Alles läuft komplett online im Browser.
 - **Kostenlos:** Sowohl GitHub als auch Cloudflare bieten kostenlose Konten ohne Kreditkarte, die für eine Familie dauerhaft mehr als ausreichen.
 - **Privat:** Eure Trainings und Charaktere liegen ausschließlich in eurem eigenen Cloudflare-Konto. Niemand sonst hat Zugriff. Kein Tracking, keine Werbung.
 
@@ -66,7 +66,7 @@ Ihr braucht kein eigenes Handy für jede Person. Ihr könnt alle zusammen am **F
 1. Öffnet auf dem ersten Gerät oben links das Menü und tippt auf **Familien-Sync**.
 2. Tippt auf **Einladungslink teilen** und schickt den Link per WhatsApp oder Signal an die anderen Familienmitglieder.
 3. Auf den anderen Handys einfach auf den Link tippen, **Einladung annehmen & starten** wählen und das eigene Profil aussuchen.
-4. **Hinweis zu Google Family Link:** Weil CaliFit RPG ohne Google-Anmeldung arbeitet, gibt es keine störenden Google-Sperren. Falls auf einem Kinderhandy in Family Link grundsätzlich nur freigegebene Webseiten erlaubt sind, tragt einmalig eure **`.workers.dev`-Adresse** aus Schritt 3 als erlaubte Webseite in Family Link ein. Danach öffnet der Einladungslink ganz normal.
+4. **Hinweis zu Google Family Link:** Funktioniert direkt auf Kinderhandys mit Google Family Link. Falls dort grundsätzlich nur freigegebene Webseiten erlaubt sind, tragt einmalig eure **`.workers.dev`-Adresse** aus Schritt 3 als erlaubte Webseite in Family Link ein. Danach öffnet der Einladungslink ganz normal.
 
 ---
 

@@ -1,6 +1,6 @@
 # npm audit (Dev-Only)
 
-`npm audit --omit=dev` (Verify-Gate): **0** Produktions-Befunde — nur `preact` (MIT) als Runtime.
+`npm audit --omit=dev` (Verify-Gate): **0** Produktions-Befunde (nur `preact` / MIT als Runtime).
 
 `npm ci` meldet zusätzlich **7** Schwachstellen in **DevDependencies** (Stand: W0). Kein Einfluss auf das gebaute `web/dist`-Bundle; betrifft ausschließlich Toolchain (Vite, ESLint, Wrangler-Transitive).
 
