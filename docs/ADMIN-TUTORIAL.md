@@ -131,6 +131,4 @@ npm --prefix web exec -- wrangler d1 create califit-rpg-db --location weur
 npm run deploy
 ```
 
-Die frühere Google-Drive-Anbindung bleibt im Code optional enthalten und schaltet sich nur ein, wenn `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET` im Worker gesetzt sind und `CLOUD_SYNC` nicht auf `"on"` steht.
-
 </details>

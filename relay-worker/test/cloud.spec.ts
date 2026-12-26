@@ -12,7 +12,7 @@ const ORIGIN = "https://califit-rpg.test";
 const testEnv = env as unknown as TestEnv;
 
 function cloudEnv(): Env {
-  return { ...testEnv, CLOUD_SYNC: "on", GOOGLE_LOGIN: "off", FAMILY_JOIN: "off" };
+  return { ...testEnv, CLOUD_SYNC: "on", FAMILY_JOIN: "off" };
 }
 
 function makeUlid(n: number): string {

@@ -7,7 +7,6 @@ import { loadoutOf, ownedSkillIds, skillSpend } from "../src/game/skills";
 import { buyChestLoot, idleLootFor, missionLoot, settleGear } from "../src/game/worn";
 import {
   areaEvent,
-  exerciseEvent,
   idleEvent,
   itemEvent,
   itemSoldEvent,
@@ -17,8 +16,6 @@ import {
   skillLoadoutEvent,
   skillUnlockEvent,
 } from "../src/ui/journal";
-import { META_DRIVE_FILE_ID, META_DRIVE_FOLDER_ID, META_DRIVE_MD5, META_SYNC_MODE, TOKEN_DRIVE_ACCESS, TOKEN_DRIVE_EXPIRES, openFamilyStore } from "../src/store";
-import { resetDriveGroup, syncGoogleDrive } from "../src/sync/google-drive";
 import { clearSkillSeen, readSkillSeen, writeSkillSeen } from "../src/ui/skill-seen";
 
 const DEVICE = "01ARZ3NDEKTSV4RRFFQ69G5FAV";
@@ -148,119 +145,6 @@ describe("Etappe 1 – Datenintegrität, Sync & Projektionen (0.15.0)", () => {
     expect(skillSpend(reversed, "Held1")).toBe(skillSpend(ordered, "Held1"));
     expect(loadoutOf(reversed, "Held1")).toEqual(loadoutOf(ordered, "Held1"));
     expect(loadoutOf(reversed, "Held1")).toEqual(["standfest", "breath", "charge", null]);
-  });
-
-  it("P0-02 (TOCTOU): Events, die während Drive-PATCH lokal entstehen, bleiben in outbound", async () => {
-    const store = openFamilyStore({ name: `califit-toctou-${newUlid()}` });
-    try {
-      const nowMs = Date.parse("2026-12-06T08:00:00.000Z");
-      await store.putToken(TOKEN_DRIVE_ACCESS, "tok-test");
-      await store.putToken(TOKEN_DRIVE_EXPIRES, String(nowMs + 3_600_000));
-      await store.writeMeta([
-        [META_SYNC_MODE, "drive"],
-        [META_DRIVE_FOLDER_ID, "folder-1"],
-        [META_DRIVE_FILE_ID, "file-1"],
-        [META_DRIVE_MD5, "md5-old"],
-      ]);
-      const ev1 = exerciseEvent({ personId: "Held1", deviceId: DEVICE, exercise: "PUSHUP", amount: 10, localDate: DAY, nowMs });
-      const ev2 = exerciseEvent({ personId: "Held1", deviceId: DEVICE, exercise: "SQUAT", amount: 15, localDate: DAY, nowMs: nowMs + 5000 });
-      await store.append(ev1);
-
-      const mockFetch: typeof fetch = async (input, init) => {
-        const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-        const method = init?.method ?? "GET";
-        if (url.includes("/files/file-1?fields=")) {
-          return new Response(JSON.stringify({ id: "file-1", name: "califit-gruppe.jsonl", md5Checksum: "md5-old", etag: '"e1"' }), { status: 200 });
-        }
-        if (method === "GET" && url.includes("/files/file-1?fields=")) {
-          return Promise.resolve(
-            new Response(
-              JSON.stringify({ id: "file-1", name: "califit-gruppe.jsonl", md5Checksum: "md5-old", version: "1", trashed: false }),
-              { status: 200, headers: { etag: '"etag-42"' } },
-            ),
-          );
-        }
-        if (url.includes("/files/file-1?alt=media")) {
-          return new Response("", { status: 200, headers: { etag: '"e1"' } });
-        }
-        if (method === "POST" && url.includes("/upload/drive/v3/files")) {
-          return Promise.resolve(new Response(JSON.stringify({ id: "backup-1", md5Checksum: "md5-bak" }), { status: 200 }));
-        }
-        if (method === "PATCH" && url.includes("/upload/drive/v3/files/file-1")) {
-          // Simuliere parallelen lokalen Schreibvorgang WÄHREND der laufenden PATCH-Anfrage!
-          await store.append(ev2);
-          return new Response(JSON.stringify({ id: "file-1", md5Checksum: "md5-new" }), { status: 200 });
-        }
-        return new Response("not found", { status: 404 });
-      };
-
-      await syncGoogleDrive(store, { fetchImpl: mockFetch, nowMs });
-      const remainingOutbound = await store.outboundBodies();
-      const remainingIds = remainingOutbound.map((body) => parseEventJson(body)?.id);
-      expect(remainingIds).not.toContain(ev1.id);
-      expect(remainingIds).toContain(ev2.id);
-    } finally {
-      store.close();
-    }
-  });
-
-  it("P0-02 (ETag Reset): resetDriveGroup nutzt If-Match und erhält fremde Remote-Events bei Einzel-Reset", async () => {
-    const store = openFamilyStore({ name: `califit-reset-etag-${newUlid()}` });
-    try {
-      const nowMs = Date.parse("2026-12-06T08:00:00.000Z");
-      await store.putToken(TOKEN_DRIVE_ACCESS, "tok-test");
-      await store.putToken(TOKEN_DRIVE_EXPIRES, String(nowMs + 3_600_000));
-      await store.writeMeta([
-        [META_SYNC_MODE, "drive"],
-        [META_DRIVE_FOLDER_ID, "folder-1"],
-        [META_DRIVE_FILE_ID, "file-1"],
-        [META_DRIVE_MD5, "md5-old"],
-      ]);
-      const held1Ev = exerciseEvent({ personId: "Held1", deviceId: DEVICE, exercise: "PUSHUP", amount: 10, localDate: DAY, nowMs: nowMs - 60_000 });
-      const held2RemoteEv = exerciseEvent({ personId: "Held2", deviceId: DEVICE, exercise: "SQUAT", amount: 20, localDate: DAY, nowMs: nowMs - 30_000 });
-      await store.append(held1Ev);
-
-      let seenIfMatch: string | null = null;
-      let uploadedBody = "";
-      const mockFetch: typeof fetch = (input, init) => {
-        const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-        const method = init?.method ?? "GET";
-        if (method === "GET" && url.includes("/files/file-1?fields=")) {
-          return Promise.resolve(
-            new Response(
-              JSON.stringify({ id: "file-1", name: "califit-gruppe.jsonl", md5Checksum: "md5-old", version: "1", trashed: false }),
-              { status: 200, headers: { etag: '"etag-42"' } },
-            ),
-          );
-        }
-        if (url.includes("/files/file-1?alt=media")) {
-          return Promise.resolve(
-            new Response(`${canonicalEventJson(held1Ev)}\n${canonicalEventJson(held2RemoteEv)}\n`, {
-              status: 200,
-              headers: { etag: '"etag-42"' },
-            }),
-          );
-        }
-        if (method === "POST" && url.includes("/upload/drive/v3/files")) {
-          return Promise.resolve(new Response(JSON.stringify({ id: "backup-1", md5Checksum: "md5-bak" }), { status: 200 }));
-        }
-        if (method === "PATCH" && url.includes("/upload/drive/v3/files/file-1")) {
-          const headers = new Headers(init?.headers);
-          seenIfMatch = headers.get("If-Match");
-          uploadedBody = typeof init?.body === "string" ? init.body : "";
-          return Promise.resolve(new Response(JSON.stringify({ id: "file-1", md5Checksum: "md5-reset" }), { status: 200 }));
-        }
-        return Promise.resolve(new Response("not found", { status: 404 }));
-      };
-
-      const ok = await resetDriveGroup(store, "Held1", { fetchImpl: mockFetch, nowMs });
-      expect(ok).toBe(true);
-      expect(seenIfMatch).toBe('"etag-42"');
-      expect(uploadedBody).not.toContain(held1Ev.id);
-      expect(uploadedBody).toContain(held2RemoteEv.id);
-    } finally {
-      store.close();
-    }
   });
 
   it("A6 & A13: skill-seen ist fehlertolerant und cryptoSeed liefert starke 32-Bit-Seeds", () => {

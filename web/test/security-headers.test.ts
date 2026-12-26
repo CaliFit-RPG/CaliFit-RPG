@@ -66,9 +66,9 @@ describe("security headers via wrangler dev", () => {
   it("keeps /v1/health on the worker", async () => {
     const res = await fetch(`http://127.0.0.1:${PORT}/v1/health`);
     expect(res.status).toBe(200);
-    const json = (await res.json()) as { schemaVersion?: number; familyJoin?: boolean; googleClientId?: string };
+    const json = (await res.json()) as Record<string, unknown>;
     expect(json.schemaVersion).toBe(1);
     expect(json.familyJoin).toBe(true);
-    expect(json.googleClientId).toBeUndefined();
+    expect(Object.keys(json).sort()).toEqual(["familyJoin", "minAppVersion", "schemaVersion"]);
   });
 });

@@ -228,7 +228,7 @@ export function classifyEventJson(text: string): IncomingEvent {
   return { kind: "reject" };
 }
 
-/** Strikte Ingest-Variante für Drive & lokalen Store: erzwingt immer ULID, Familien-ID, Schema 1 & Exercise-Grenzen. */
+/** Strikte Ingest-Variante für Cloud-Sync & lokalen Store: erzwingt immer ULID, Familien-ID, Schema 1 & Exercise-Grenzen. */
 export function classifyStrictEventJson(text: string, nowMs?: number): IncomingEvent {
   const known = parseStrictEventJson(text, nowMs);
   if (known) {

@@ -8,7 +8,6 @@ export type FamilyRoute =
   | { readonly kind: "none" }
   | { readonly kind: "setup"; readonly familyToken: string; readonly adminToken: string }
   | { readonly kind: "join"; readonly familyToken: string }
-  | { readonly kind: "drive"; readonly folderId: string }
   | { readonly kind: "cloud"; readonly inviteToken: string };
 
 const SETUP_PATH = "/setup";
@@ -66,9 +65,6 @@ export function familyRoute(path: string, fragment: string): FamilyRoute {
   const params = decodePair(fragment);
   if (params && typeof params.cloud === "string" && /^[A-Za-z0-9_-]{16,128}$/.test(params.cloud)) {
     return { kind: "cloud", inviteToken: params.cloud };
-  }
-  if (params && typeof params.drive === "string" && /^[A-Za-z0-9_-]{8,128}$/.test(params.drive)) {
-    return { kind: "drive", folderId: params.drive };
   }
   if (base === SETUP_PATH) {
     if (!params || params.v !== "1") {

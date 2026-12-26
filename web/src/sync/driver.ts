@@ -1,17 +1,10 @@
 import { originSyncApi } from "./api";
-import {
-  DriveAppUpdateRequiredError,
-  DriveAuthError,
-  DriveSharedFileLostError,
-  syncDriveCloudBackup,
-  syncGoogleDrive,
-} from "./google-drive";
+import { CloudAuthError, CloudSetupRequiredError, syncCloudBackup, syncCloudFamily } from "./cloud-sync";
 import { idbDailyLimit, idbEpoch, idbEventStore, idbHealth, idbNotice, idbRetryHold, readSyncMemo, writeSyncMemo } from "./idb";
 import { lastSyncSentence, syncResultToKeep } from "./memo";
 import { FamilySyncSession, type SyncTick } from "./session";
-import { CloudAuthError, CloudSetupRequiredError, syncCloudBackup, syncCloudFamily } from "./cloud-sync";
-import { STATUS_APP_UPDATE, STATUS_FEHLER, STATUS_SIGN_IN, STATUS_SYNCHRON, bannerLabel, statusOffline } from "./status";
-import { CLOUD_SYNC_PERIOD_MS, DRIVE_SYNC_PERIOD_MS, nextSyncDelayMs, SYNC_PERIOD_MS } from "./timing";
+import { STATUS_FEHLER, STATUS_SIGN_IN, STATUS_SYNCHRON, bannerLabel, statusOffline } from "./status";
+import { CLOUD_SYNC_PERIOD_MS, nextSyncDelayMs, SYNC_PERIOD_MS } from "./timing";
 import { BACKUP_INTERVAL_MS, META_SYNC_MODE, type FamilyStore } from "../store";
 
 export type SyncStatusView = {
@@ -112,57 +105,6 @@ export function installFamilySync(
       }
       return;
     }
-    if (syncMode === "drive") {
-      if (document.visibilityState === "hidden" && unsent === 0) {
-        return;
-      }
-      if (!online()) {
-        const label = unsent > 0 ? statusOffline(unsent) : stored;
-        publish(label, unsent, sentence, nextSyncDelayMs(attempt));
-        schedule(nextSyncDelayMs(attempt));
-        attempt += 1;
-        return;
-      }
-      try {
-        await syncGoogleDrive(store);
-        const atMs = Date.now();
-        await store.createBackup?.("hourly", atMs).catch(() => null);
-        await syncDriveCloudBackup(store, { nowMs: atMs }).catch(() => null);
-        await writeSyncMemo(store, { atMs, result: STATUS_SYNCHRON });
-        const unsentAfter = await store.outboundCount();
-        attempt = 0;
-        publish(STATUS_SYNCHRON, unsentAfter, lastSyncSentence({ atMs, result: STATUS_SYNCHRON }), null);
-        if (!stopped) {
-          schedule(DRIVE_SYNC_PERIOD_MS);
-        }
-      } catch (error) {
-        const unsentNow = await store.outboundCount();
-        if (error instanceof DriveAuthError) {
-          attempt = 0;
-          publish(STATUS_SIGN_IN, unsentNow, sentence, null);
-          return;
-        }
-        if (error instanceof DriveAppUpdateRequiredError) {
-          attempt = 0;
-          await writeSyncMemo(store, { atMs: Date.now(), result: STATUS_APP_UPDATE });
-          publish(STATUS_APP_UPDATE, unsentNow, sentence, null);
-          return;
-        }
-        if (error instanceof DriveSharedFileLostError) {
-          const delayMs = nextSyncDelayMs(attempt);
-          attempt += 1;
-          schedule(delayMs);
-          publish(STATUS_FEHLER, unsentNow, "Gruppendatei nicht mehr freigegeben", delayMs);
-          return;
-        }
-        const delayMs = nextSyncDelayMs(attempt);
-        attempt += 1;
-        schedule(delayMs);
-        const label = !online() || error instanceof TypeError ? statusOffline(unsentNow) : STATUS_FEHLER;
-        publish(label, unsentNow, sentence, delayMs);
-      }
-      return;
-    }
     await store.createBackup?.("hourly", Date.now()).catch(() => null);
     tokens = await store.readTokens();
     const now = Date.now();
@@ -245,7 +187,6 @@ export function installFamilySync(
     })();
   };
 
-  /** Frist aus retryAfterMs. online, Sichtbarkeit, Intervall und Eintrag lassen den Timer stehen. */
   const requestSync = (delayMs?: number) => {
     if (stopped || Date.now() < holdUntilMs) {
       return;

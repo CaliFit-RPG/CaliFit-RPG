@@ -591,7 +591,7 @@ async function handleSetup(request: Request, env: Env, nowMs = Date.now()): Prom
     return json({ code: "invalid_request" }, 400);
   }
   const passcode = typeof body.passcode === "string" ? body.passcode : "";
-  if (passcode.length < MIN_PASSCODE_LEN || passcode.length > MAX_PASSCODE_LEN) {
+  if (passcode.trim().length < MIN_PASSCODE_LEN || passcode.length > MAX_PASSCODE_LEN) {
     return json({ code: "invalid_passcode" }, 400);
   }
   const rawEvents = Array.isArray(body.events) ? body.events : [];
@@ -943,6 +943,10 @@ async function handleGetBackup(request: Request, env: Env, id: string, nowMs = D
     "content-type": "application/x-ndjson; charset=utf-8",
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "referrer-policy": "no-referrer",
+    "x-frame-options": "DENY",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
   });
   if (auth.refreshCookie) {
     headers.set("Set-Cookie", auth.refreshCookie);
@@ -962,6 +966,10 @@ async function handleExport(request: Request, env: Env, nowMs = Date.now()): Pro
     "content-disposition": 'attachment; filename="califit-gruppe.jsonl"',
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "referrer-policy": "no-referrer",
+    "x-frame-options": "DENY",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
   });
   if (auth.refreshCookie) {
     headers.set("Set-Cookie", auth.refreshCookie);
@@ -1027,7 +1035,7 @@ async function handlePasscodeChange(request: Request, env: Env, nowMs = Date.now
   }
   const currentPasscode = typeof body.currentPasscode === "string" ? body.currentPasscode : "";
   const nextPasscode = typeof body.newPasscode === "string" ? body.newPasscode : "";
-  if (nextPasscode.length < MIN_PASSCODE_LEN || nextPasscode.length > MAX_PASSCODE_LEN) {
+  if (nextPasscode.trim().length < MIN_PASSCODE_LEN || nextPasscode.length > MAX_PASSCODE_LEN) {
     return json({ code: "invalid_passcode" }, 400);
   }
   const validCurrent = await verifyPasscode(currentPasscode, auth.config.passcode_hash);

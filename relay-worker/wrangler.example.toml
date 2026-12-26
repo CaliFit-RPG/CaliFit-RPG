@@ -1,4 +1,4 @@
-# Öffentliche Self-Hosting-Vorlage (Reine Cloudflare-D1-Lösung, ohne Google Cloud!).
+# Öffentliche Self-Hosting-Vorlage (Reine Cloudflare-D1-Lösung).
 # Jede Familie betreibt diese Instanz vollständig in ihrem eigenen Cloudflare-Konto.
 # Für den 1-Klick-"Deploy to Cloudflare"-Button wird ../wrangler.jsonc genutzt.
 
@@ -14,7 +14,6 @@ migrations_dir = "migrations"
 
 [vars]
 CLOUD_SYNC = "on"
-GOOGLE_LOGIN = "off"
 FAMILY_JOIN = "off"
 
 [assets]

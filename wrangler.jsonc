@@ -13,7 +13,6 @@
   ],
   "vars": {
     "CLOUD_SYNC": "on",
-    "GOOGLE_LOGIN": "off",
     "FAMILY_JOIN": "off"
   },
   "assets": {

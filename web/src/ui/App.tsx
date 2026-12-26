@@ -25,15 +25,12 @@ import {
 } from "../engine";
 import {
   DB_NAME,
-  META_DRIVE_FOLDER_ID,
-  META_EPOCH,
   META_PIN_HASH,
   META_PIN_LOCKOUT,
   META_RESET_NOTICE,
   META_SYNC_MODE,
   StaleResetWriteError,
   TOKEN_ADMIN,
-  TOKEN_DEVICE_KEY,
   TOKEN_FAMILY,
   deleteLocalDatabase,
   openFamilyStore,
@@ -44,7 +41,7 @@ import {
 } from "../store";
 import { queryHeldLockNames } from "../store/lock";
 import { take, takeFromHash } from "../boot/fragment";
-import { ADMIN_STALE_HINT, KEY_UNBOUND_HINT, completeAdminSetup, enrollJoin, ensureDeviceKey, healAdminKey, renewFamilyCode, resetFamilyData } from "../sync/enroll";
+import { ADMIN_STALE_HINT, KEY_UNBOUND_HINT, completeAdminSetup, enrollJoin, healAdminKey, renewFamilyCode, resetFamilyData } from "../sync/enroll";
 import { familyRoute } from "../sync/join-link";
 import { installFamilySync, STATUS_APP_UPDATE, STATUS_NEW_CODE, STATUS_NOT_SYNCED, STATUS_SIGN_IN, STATUS_SYNCHRON, type FamilySyncHandle } from "../sync";
 import {
@@ -65,29 +62,10 @@ import {
   syncCloudFamily,
 } from "../sync/cloud-sync";
 import { CloudOnboarding } from "./cloud-onboarding";
-import {
-  GROUP_FILE_NAME,
-  createOrConnectDriveGroup,
-  disconnectGoogleDrive,
-  joinDriveGroupFile,
-  listDriveCloudBackups,
-  listDriveGroupShares,
-  readDriveBackupJsonl,
-  readDriveState,
-  driveStateFromMetaAndTokens,
-  readLocalResetState,
-  resetDriveGroup,
-  restoreBackupSnapshot,
-  revokeDriveGroupShare,
-  shareDriveGroupFile,
-  syncDriveCloudBackup,
-  syncGoogleDrive,
-  type DriveConnectionState,
-  type DriveShare,
-} from "../sync/google-drive";
+import { GROUP_FILE_NAME, readLocalResetState } from "../sync/group-reset";
+import { loadHealthFlags, type HealthFlags } from "../sync/health";
 import { advancedPersons, maxPersonCreatedMs, safeEventNowMs } from "../sync/reset-state";
-import { readSyncMemo, writeSyncMemo } from "../sync/idb";
-import { lastSyncSentence } from "../sync/memo";
+import { readSyncMemo } from "../sync/idb";
 import { readShellRevision, requestServiceWorkerUpdate } from "../sw-register";
 import { freePoints, interpretCapture, parseAmount } from "./capture";
 import { CaptureModal } from "./capture-modal";
@@ -184,46 +162,7 @@ import { wonStage } from "../game/idle";
 import { PASSIVE_SLOT_COUNT, SKILLS, loadoutOf, ownedSkillIds, paidGold, passiveLoadoutOf, skillById, skillUpgradeCost, unlockedPassiveSlots, type SkillId } from "../game/skills";
 import type { EquipSlot, LootItem } from "../engine/types";
 import { decideReload, queueSnapshot, reloadHintVisible, syncNeedsAttention, writeReloadMark } from "./sync-warn";
-import { canManageFamily, familyJoinLink, shareJoinLink, shareText } from "./family-menu";
-import {
-  HINT_PERSON_TAKEN,
-  POLL_MS,
-  REQUEST_PERSONS,
-  REQUEST_SEND,
-  WAIT_TITLE,
-  decideBody,
-  getJson,
-  joinRequestBody,
-  planJoinRequest,
-  planPoll,
-  pollHeaders,
-  pollHint,
-  pollPath,
-  postJson,
-  readOpenRequests,
-  requestMenuLabel,
-  type OpenRequest,
-} from "./join-request";
-import { GoogleButton } from "./google-button";
-import {
-  HINT_DENIED,
-  HINT_SESSION_LIMIT,
-  HINT_LINK,
-  MENU_LINK,
-  MENU_LINKED,
-  SIGN_IN_AGAIN,
-  menuGoogle,
-  linkBody,
-  linkedMetaKey,
-  loadHealthFlags,
-  planLink,
-  planSignIn,
-  postIdentity,
-  postSignOut,
-  signInBody,
-  signInGate,
-  type HealthFlags,
-} from "../google-login";
+import { canManageFamily, familyJoinLink, shareJoinLink } from "./family-menu";
 import { APP_VERSION } from "./theme";
 import {
   ATTRIBUTES,
@@ -243,7 +182,7 @@ import {
   type InstallPrompt,
   type Phase,
 } from "./app-types";
-import { Band, DiscardCard, InstallHint, PersonButton, ScreenCard, SignInAgain } from "./app-chrome";
+import { Band, InstallHint, PersonButton, ScreenCard } from "./app-chrome";
 import {
   PIN_AUTOLOCK_MS,
   isProtectedDestination,
@@ -252,7 +191,7 @@ import {
   safeEventLocalDate,
 } from "./app-helpers";
 import { SyncScreen } from "./sync-screen";
-import { AboutScreen, ExportScreen, ProfileScreen, RequestsScreen, ResetScreen } from "./admin-screens";
+import { AboutScreen, ExportScreen, ProfileScreen, ResetScreen } from "./admin-screens";
 
 export function App() {
   const storeRef = useRef<FamilyStore | null>(null);
@@ -317,7 +256,6 @@ export function App() {
   const [resetScope, setResetScope] = useState<string | null>(null);
   const [resetWord, setResetWord] = useState("");
   const [cleanBackupsOnReset, setCleanBackupsOnReset] = useState(true);
-  const [revokePerson, setRevokePerson] = useState<PersonId | null>(null);
   const [persisted, setPersisted] = useState(false);
   const syncRef = useRef<FamilySyncHandle | null>(null);
   const adminStale = useRef(false);
@@ -325,17 +263,13 @@ export function App() {
   const joinOffer = useRef<string | null>(null);
   const healthBlocked = useRef(false);
   const setupTokens = useRef<{ family: string; admin: string } | null>(null);
-  const [flags, setFlags] = useState<HealthFlags>({ familyJoin: true, googleClientId: null, driveSync: false });
-  const [flagsReady, setFlagsReady] = useState(false);
-  const [driveState, setDriveState] = useState<DriveConnectionState>({
-    connected: false,
-    folderId: "",
-    folderName: "CaliFit",
-    fileId: "",
-    fileName: GROUP_FILE_NAME,
+  const [flags, setFlags] = useState<HealthFlags>({
+    familyJoin: false,
+    cloudSync: false,
+    cloudSetupDone: false,
+    cloudAuthenticated: false,
   });
-  const [driveBusy, setDriveBusy] = useState(false);
-  const [driveProblem, setDriveProblem] = useState<string | null>(null);
+  const [flagsReady, setFlagsReady] = useState(false);
   const [cloudBusy, setCloudBusy] = useState(false);
   const [cloudProblem, setCloudProblem] = useState<string | null>(null);
   const [cloudInviteToken, setCloudInviteToken] = useState<string | null>(null);
@@ -346,11 +280,7 @@ export function App() {
   storedSyncModeRef.current = storedSyncMode;
   const flagsRef = useRef<HealthFlags>(flags);
   flagsRef.current = flags;
-  const [adminDraft, setAdminDraft] = useState("");
-  const [extraMembersDraft, setExtraMembersDraft] = useState("");
   const [localEventCount, setLocalEventCount] = useState(0);
-  const [onboardConfirm, setOnboardConfirm] = useState<"sync-own" | "join" | "create" | null>(null);
-  const pendingDriveFolder = useRef<string>("");
   const [whoMembers, setWhoMembers] = useState<readonly Member[]>(DEFAULT_ROSTER);
   const [pinHash, setPinHash] = useState("");
   const pinHashRef = useRef(pinHash);
@@ -363,25 +293,14 @@ export function App() {
   const [backups, setBackups] = useState<readonly BackupSummary[]>([]);
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupNotice, setBackupNotice] = useState<string | null>(null);
-  const [googleHint, setGoogleHint] = useState<string | null>(null);
-  const [discard, setDiscard] = useState<string | null>(null);
-  const [exportCopied, setExportCopied] = useState(false);
-  const exportTimer = useRef<number | null>(null);
   const catchUp = useRef(false);
   const blockedHero = useRef(false);
-  blockedHero.current = capturing || discard !== null;
-  const [linked, setLinked] = useState(false);
+  blockedHero.current = capturing;
   const [ringChargesMeta, setRingChargesMeta] = useState<string | null>(null);
   const ringChargesRef = useRef<{ person: PersonId | null; charges: number }>({ person: null, charges: 0 });
   const homePersonRef = useRef<PersonId | null>(null);
   const [fbossWinLoot, setFbossWinLoot] = useState<{ readonly weekKey: string; readonly item: LootItem } | null>(null);
-  const [signInAgain, setSignInAgain] = useState(false);
-  const linkedNow = useRef(false);
-  linkedNow.current = linked;
-  const [linkHint, setLinkHint] = useState<string | null>(null);
   const [reward, setReward] = useState<RewardSummary | null>(null);
-  const [openRequests, setOpenRequests] = useState<OpenRequest[]>([]);
-  const [requestProblem, setRequestProblem] = useState<string | null>(null);
 
   const show = (snap: Snapshot) => {
     const nowMs = Date.now();
@@ -410,7 +329,6 @@ export function App() {
 
   const loadBootBundleWithRetry = async (cancelledCheck: () => boolean): Promise<{
     bundle: BootBundle;
-    driveState: DriveConnectionState;
     syncAtMs: number | null;
     syncResult: string | null;
   }> => {
@@ -428,19 +346,17 @@ export function App() {
       const task = store.loadBoot
         ? store.loadBoot((step) => trackStep(step)).then((bundle) => ({
             bundle,
-            driveState: driveStateFromMetaAndTokens(bundle.driveMeta, bundle.driveTokens),
             syncAtMs: bundle.syncAtMs,
             syncResult: bundle.syncResult,
           }))
         : (async () => {
             trackStep("open-db");
-            const [snapshot, tokens, pinHashVal, pinLockoutVal, resetNoticeVal, drive, memo] = await Promise.all([
+            const [snapshot, tokens, pinHashVal, pinLockoutVal, resetNoticeVal, memo] = await Promise.all([
               store.load(),
               store.readTokens(),
               store.readMetaText(META_PIN_HASH),
               store.readMetaText(META_PIN_LOCKOUT),
               store.readMetaText(META_RESET_NOTICE),
-              readDriveState(store),
               readSyncMemo(store),
             ]);
             trackStep("ready");
@@ -456,7 +372,6 @@ export function App() {
                 driveMeta: {},
                 driveTokens: {},
               },
-              driveState: drive,
               syncAtMs: memo?.atMs ?? null,
               syncResult: memo?.result ?? null,
             };
@@ -606,9 +521,7 @@ export function App() {
       const startedAt = Date.now();
       try {
         const route = familyRoute(path, fragment);
-        const { bundle, driveState: storedDrive, syncAtMs, syncResult } = await loadBootBundleWithRetry(
-          () => cancelled,
-        );
+        const { bundle } = await loadBootBundleWithRetry(() => cancelled);
         const { snapshot: snap, tokens, pinHash: storedPinRaw, pinLockout: storedLockRaw, resetNotice } = bundle;
         const storedPin = storedPinRaw ?? "";
         if (cancelled) {
@@ -621,7 +534,6 @@ export function App() {
         if (parsedLock.until > Date.now()) {
           setPinDialog((current) => ({ ...current, lockedUntil: parsedLock.until }));
         }
-        setDriveState(storedDrive);
         const modeVal = typeof bundle.driveMeta[META_SYNC_MODE] === "string" ? bundle.driveMeta[META_SYNC_MODE] : "";
         if (modeVal.length > 0) {
           setStoredSyncMode(modeVal);
@@ -631,38 +543,13 @@ export function App() {
           setCloudInviteToken(route.inviteToken);
           setCloudSignedIn(false);
         }
-        if (route.kind === "drive") {
-          const applyFolder = () => {
-            pendingDriveFolder.current = route.folderId;
-            void store.writeMeta([[META_DRIVE_FOLDER_ID, route.folderId]]);
-            setDriveState((current) => ({ ...current, folderId: route.folderId }));
-          };
-          if (snap.personId !== null && storedPin.length > 0) {
-            pendingPinAction.current = applyFolder;
-            setPinDialog((current) => ({ open: true, value: "", wrong: false, lockedUntil: current.lockedUntil }));
-          } else {
-            applyFolder();
-          }
-        }
         rememberAccess(tokens);
-        if (
-          tokens.family.length === 0 &&
-          !storedDrive.connected &&
-          storedDrive.fileId.length === 0 &&
-          syncAtMs !== null &&
-          syncResult === STATUS_SIGN_IN
-        ) {
-          if (!cancelled) {
-            setSignInAgain(true);
-          }
-        }
         if (cancelled) {
           return;
         }
         plainFirstStart =
           snap.personId === null &&
           tokens.family.length === 0 &&
-          !storedDrive.connected &&
           modeVal !== "cloud" &&
           route.kind !== "join" &&
           route.kind !== "setup" &&
@@ -760,8 +647,8 @@ export function App() {
           setNotice(text !== null && text.length > 0 ? text : null);
         }
       });
-      void Promise.all([store.readMetaText(META_PIN_HASH), store.readMetaText(META_PIN_LOCKOUT), readDriveState(store)]).then(
-        ([hashRaw, lockRaw, nextDrive]) => {
+      void Promise.all([store.readMetaText(META_PIN_HASH), store.readMetaText(META_PIN_LOCKOUT)]).then(
+        ([hashRaw, lockRaw]) => {
           if (cancelled) {
             return;
           }
@@ -771,7 +658,6 @@ export function App() {
           setPinDialog((current) =>
             current.lockedUntil === parsedLock.until ? current : { ...current, lockedUntil: parsedLock.until },
           );
-          setDriveState(nextDrive);
         },
         () => undefined,
       );
@@ -805,13 +691,6 @@ export function App() {
             pullQueue();
             return;
           }
-          if (view.label === STATUS_NEW_CODE && linkedNow.current) {
-            setSyncLabel(STATUS_SIGN_IN);
-            setLastSync("");
-            setSyncDelay(view.delayMs);
-            void writeSyncMemo(store, { atMs: Date.now(), result: STATUS_SIGN_IN });
-            return;
-          }
           if (view.label === STATUS_SIGN_IN) {
             setSyncLabel(STATUS_SIGN_IN);
             setLastSync(view.sentence);
@@ -821,18 +700,10 @@ export function App() {
               return;
             }
             void (async () => {
-              const nextDrive = await readDriveState(store);
-              if (!cancelled) {
-                setDriveState(nextDrive);
-              }
               const retired = await store.getToken(TOKEN_FAMILY);
               if (retired.length > 0 && (await store.getToken(TOKEN_FAMILY)) === retired) {
                 await store.putToken(TOKEN_FAMILY, "");
                 setAccess((current) => ({ ...current, family: "" }));
-              }
-              const nowToken = await store.getToken(TOKEN_FAMILY);
-              if (nowToken.length === 0 && !nextDrive.connected && nextDrive.fileId.length === 0) {
-                setSignInAgain(true);
               }
             })();
             return;
@@ -932,10 +803,6 @@ export function App() {
       window.removeEventListener("focus", onWindowFocus);
       window.removeEventListener("pageshow", onWindowFocus);
       window.removeEventListener("pagehide", onPageHide);
-      if (exportTimer.current !== null) {
-        window.clearTimeout(exportTimer.current);
-        exportTimer.current = null;
-      }
       if (heroTimer.current !== null) {
         window.clearTimeout(heroTimer.current);
         heroTimer.current = null;
@@ -975,10 +842,7 @@ export function App() {
     const sensitivePhase =
       phase.kind === "hero" ||
       phase.kind === "who" ||
-      phase.kind === "request" ||
-      phase.kind === "waiting" ||
       pinDialog.open ||
-      discard !== null ||
       reward !== null ||
       (phase.kind === "home" &&
         (phase.page === "members" || phase.page === "reset" || phase.page === "correct" || phase.page === "sync"));
@@ -998,7 +862,7 @@ export function App() {
     }
     reloading.current = true;
     location.reload();
-  }, [updateHint, updateRevision, capturing, really, fighting, phase, pinDialog.open, discard, reward, backupBusy]);
+  }, [updateHint, updateRevision, capturing, really, fighting, phase, pinDialog.open, reward, backupBusy]);
 
   useEffect(() => {
     const onPrompt = (event: Event) => {
@@ -1029,7 +893,7 @@ export function App() {
           loadHealthFlags(fetch),
           loadBootBundleWithRetry(() => false),
         ]);
-        const { bundle, driveState: storedDrive } = loaded;
+        const { bundle } = loaded;
         const { snapshot: snap, tokens, pinHash: storedPinRaw, pinLockout: storedLockRaw, resetNotice } = bundle;
         setNotice(resetNotice !== null && resetNotice.length > 0 ? resetNotice : null);
         setPinHash(storedPinRaw ?? "");
@@ -1038,7 +902,6 @@ export function App() {
         if (parsedLock.until > Date.now()) {
           setPinDialog((current) => ({ ...current, lockedUntil: parsedLock.until }));
         }
-        setDriveState(storedDrive);
         const retryMode = typeof bundle.driveMeta[META_SYNC_MODE] === "string" ? bundle.driveMeta[META_SYNC_MODE] : "";
         if (retryMode.length > 0) {
           setStoredSyncMode(retryMode);
@@ -1051,7 +914,7 @@ export function App() {
           return;
         }
         setFlagsReady(true);
-        if (snap.personId === null && tokens.family.length === 0 && !storedDrive.connected && retryMode !== "cloud" && joinOffer.current === null) {
+        if (snap.personId === null && tokens.family.length === 0 && retryMode !== "cloud" && joinOffer.current === null) {
           healthBlocked.current = true;
           setPhase({
             kind: "failed",
@@ -1239,7 +1102,6 @@ export function App() {
         setReward(null);
         setResetScope(null);
         setResetWord("");
-        setRevokePerson(null);
         setFbossWinLoot(null);
         const nowMs = Date.now();
         setNow(nowMs);
@@ -1497,244 +1359,6 @@ export function App() {
     );
   };
 
-  const connectDrive = (pickFolder = false, purgeUnlinkedLocal = false) => {
-    if (driveBusy || !flags.googleClientId) {
-      return;
-    }
-    setOnboardConfirm(null);
-    setDriveBusy(true);
-    setDriveProblem(null);
-    const clientId = flags.googleClientId;
-    const directFileId = !pickFolder && pendingDriveFolder.current.length === 0 && driveState.fileId.length > 0 ? driveState.fileId : undefined;
-    const preferred = directFileId ? undefined : pendingDriveFolder.current || (pickFolder ? "" : driveState.folderId);
-    void createOrConnectDriveGroup(store, {
-      clientId,
-      pickerApiKey: flags.googlePickerApiKey,
-      pickFolder: Boolean(pickFolder && flags.googlePickerApiKey),
-      preferredFolderId: preferred,
-      preferredFileId: directFileId,
-      purgeUnlinkedLocal,
-    })
-      .then(async (result) => {
-        if (result.cancelled) {
-          return;
-        }
-        pendingDriveFolder.current = "";
-        setDriveState({
-          connected: true,
-          folderId: result.folderId,
-          folderName: result.folderName,
-          fileId: result.fileId,
-          fileName: result.fileName,
-        });
-        setSignInAgain(false);
-        const atMs = Date.now();
-        await writeSyncMemo(store, { atMs, result: STATUS_SYNCHRON });
-        setSyncLabel(STATUS_SYNCHRON);
-        setLastSync(lastSyncSentence({ atMs, result: STATUS_SYNCHRON }));
-        setSyncDelay(null);
-        const [snap, outBodies] = await Promise.all([store.load(), store.outboundBodies()]);
-        const active = activeMembers(snap.events);
-        setWhoMembers(active);
-        show(snap);
-        setQueue(queueSnapshot(outBodies));
-        if (snap.personId !== null) {
-          const ownEvents = snap.events.filter((e) => e.personId === snap.personId && e.payload.type === "ExerciseLogged").length;
-          const othersHaveData = snap.events.some((e) => e.personId !== snap.personId && e.payload.type === "ExerciseLogged");
-          if (!active.some((m) => m.id === snap.personId) || (ownEvents === 0 && othersHaveData)) {
-            setPhase((current) => (current.kind === "home" ? { ...current, page: "profile", capture: false } : current));
-          }
-        }
-        void loadBackups();
-        syncRef.current?.requestSync();
-      })
-      .catch(() => {
-        setDriveProblem("Google Drive konnte nicht verbunden werden.");
-      })
-      .finally(() => {
-        setDriveBusy(false);
-      });
-  };
-
-  const joinDriveFile = (purgeUnlinkedLocal = false) => {
-    if (driveBusy || !flags.googleClientId || !flags.googlePickerApiKey) {
-      return;
-    }
-    setOnboardConfirm(null);
-    setDriveBusy(true);
-    setDriveProblem(null);
-    void joinDriveGroupFile(store, {
-      clientId: flags.googleClientId,
-      pickerApiKey: flags.googlePickerApiKey,
-      purgeUnlinkedLocal,
-    })
-      .then(async (result) => {
-        if (result.cancelled) {
-          return;
-        }
-        pendingDriveFolder.current = "";
-        setDriveState({
-          connected: true,
-          folderId: result.folderId,
-          folderName: result.folderName,
-          fileId: result.fileId,
-          fileName: result.fileName,
-        });
-        setSignInAgain(false);
-        const atMs = Date.now();
-        await writeSyncMemo(store, { atMs, result: STATUS_SYNCHRON });
-        setSyncLabel(STATUS_SYNCHRON);
-        setLastSync(lastSyncSentence({ atMs, result: STATUS_SYNCHRON }));
-        setSyncDelay(null);
-        const [snap, outBodies] = await Promise.all([store.load(), store.outboundBodies()]);
-        const active = activeMembers(snap.events);
-        setWhoMembers(active);
-        show(snap);
-        setQueue(queueSnapshot(outBodies));
-        if (snap.personId !== null) {
-          const ownEvents = snap.events.filter((e) => e.personId === snap.personId && e.payload.type === "ExerciseLogged").length;
-          const othersHaveData = snap.events.some((e) => e.personId !== snap.personId && e.payload.type === "ExerciseLogged");
-          if (!active.some((m) => m.id === snap.personId) || (ownEvents === 0 && othersHaveData)) {
-            setPhase((current) => (current.kind === "home" ? { ...current, page: "profile", capture: false } : current));
-          }
-        }
-        void loadBackups();
-        syncRef.current?.requestSync();
-      })
-      .catch(() => {
-        setDriveProblem("Gruppen-Datei konnte nicht geladen werden.");
-      })
-      .finally(() => {
-        setDriveBusy(false);
-      });
-  };
-
-  const startNewDriveGroup = (purgeUnlinkedLocal = true) => {
-    const clean = cleanMemberName(adminDraft);
-    if (driveBusy || !flags.googleClientId || clean.length === 0) {
-      return;
-    }
-    setOnboardConfirm(null);
-    setDriveBusy(true);
-    setDriveProblem(null);
-    const clientId = flags.googleClientId;
-    void createOrConnectDriveGroup(store, {
-      clientId,
-      pickerApiKey: flags.googlePickerApiKey,
-      pickFolder: false,
-      purgeUnlinkedLocal,
-    })
-      .then(async (result) => {
-        if (result.cancelled) {
-          return;
-        }
-        pendingDriveFolder.current = "";
-        setDriveState({
-          connected: true,
-          folderId: result.folderId,
-          folderName: result.folderName,
-          fileId: result.fileId,
-          fileName: result.fileName,
-        });
-        const snap = await store.load();
-        if (snap.events.length > 0) {
-          // Konto enthält bereits eine bestehende califit-gruppe.jsonl -> bestehende Gruppe übernehmen, kein Duplikat anlegen
-          setWhoMembers(activeMembers(snap.events));
-          setAdminDraft("");
-          setExtraMembersDraft("");
-          show(snap);
-          return;
-        }
-        const memberId = `m_${newUlid().slice(-8).toLowerCase()}`;
-        const nowMs = Date.now();
-        await store.append(
-          memberAddedEvent({
-            personId: memberId,
-            deviceId: snap.deviceId,
-            memberId,
-            name: clean,
-            role: "admin",
-            nowMs,
-          }),
-        );
-        const usedIds = new Set<string>([memberId]);
-        const extraNames = parseExtraMemberNames(extraMembersDraft, clean);
-        for (let idx = 0; idx < extraNames.length; idx += 1) {
-          const extraName = extraNames[idx];
-          if (!extraName) {
-            continue;
-          }
-          let extraId = `m_${newUlid().slice(-8).toLowerCase()}`;
-          while (usedIds.has(extraId)) {
-            extraId = `m_${newUlid().slice(-8).toLowerCase()}`;
-          }
-          usedIds.add(extraId);
-          await store.append(
-            memberAddedEvent({
-              personId: memberId,
-              deviceId: snap.deviceId,
-              memberId: extraId,
-              name: extraName,
-              role: "member",
-              nowMs: nowMs + idx + 1,
-            }),
-          );
-        }
-        try {
-          await store.runSync((signal) => syncGoogleDrive(store, { forcePush: true, signal }));
-        } catch {
-          setDriveProblem("Gruppe lokal erstellt, Upload zu Google Drive fehlgeschlagen. Bitte unter Google Drive erneut abgleichen.");
-        }
-        setAdminDraft("");
-        setExtraMembersDraft("");
-        choose(memberId);
-      })
-      .catch(() => {
-        setDriveProblem("Google Drive konnte nicht verbunden werden.");
-      })
-      .finally(() => {
-        setDriveBusy(false);
-      });
-  };
-
-  const resetLocalDevice = () => {
-    if (busy.current || resetting.current) {
-      return;
-    }
-    busy.current = true;
-    resetting.current = true;
-    const task = writeChain.current.then(async () => {
-      try {
-        await disconnectGoogleDrive(store).catch(() => undefined);
-        await store.wipeDevice();
-        setMenu(false);
-        setAccess({ family: "", pending: "", admin: false });
-        setLinked(false);
-        setPinHash("");
-        setPinUnlocked(false);
-        setDriveState({ connected: false, folderId: "", folderName: "CaliFit", fileId: "", fileName: GROUP_FILE_NAME });
-        setWhoMembers(DEFAULT_ROSTER);
-        setDriveProblem(null);
-        setProblem(null);
-        setPhase({ kind: "who" });
-      } finally {
-        busy.current = false;
-        resetting.current = false;
-      }
-    });
-    writeChain.current = task.then(
-      () => undefined,
-      () => undefined,
-    );
-  };
-
-  const disconnectDrive = () => {
-    if (driveBusy) {
-      return;
-    }
-    resetLocalDevice();
-  };
-
   const handleCloudSetup = (input: { adminName: string; extraNames: string; passcode: string; importJsonl: string | null }) => {
     if (cloudBusy) {
       return;
@@ -1796,12 +1420,20 @@ export function App() {
           initialEvents = created.map((ev) => canonicalEventJson(ev));
         }
         await setupCloudFamily(store, { passcode: input.passcode, initialEvents, resetState, nowMs });
-        await store.runSync(() => syncCloudFamily(store, { nowMs, skipUploadReset: true, onlyOutbound: true }));
-        const fresh = await store.load();
         setStoredSyncMode("cloud");
         setCloudSetupState(true);
         setCloudSignedIn(true);
+        let initialSyncFailed = false;
+        await store
+          .runSync(() => syncCloudFamily(store, { nowMs, skipUploadReset: true, onlyOutbound: true }))
+          .catch(() => {
+            initialSyncFailed = true;
+          });
+        const fresh = await store.load();
         setWhoMembers(activeMembers(fresh.events));
+        if (initialSyncFailed) {
+          setCloudProblem("Erster Abgleich hat noch nicht geklappt. Tippe gleich auf „Jetzt abgleichen“.");
+        }
         if (firstMemberId) {
           choose(firstMemberId);
         } else {
@@ -1858,6 +1490,7 @@ export function App() {
   };
 
   const handleCloudExport = async () => {
+    setCloudProblem(null);
     try {
       const jsonl = await downloadCloudExportJsonl();
       const blob = new Blob([jsonl], { type: "application/x-ndjson;charset=utf-8" });
@@ -1885,7 +1518,27 @@ export function App() {
       setCloudInviteToken(null);
       setCloudSignedIn(false);
       setStoredSyncMode("");
-      resetLocalDevice();
+      busy.current = true;
+      resetting.current = true;
+      const task = writeChain.current.then(async () => {
+        try {
+          await store.wipeDevice();
+          setMenu(false);
+          setAccess({ family: "", pending: "", admin: false });
+          setPinHash("");
+          setPinUnlocked(false);
+          setWhoMembers(DEFAULT_ROSTER);
+          setProblem(null);
+          setPhase({ kind: "who" });
+        } finally {
+          busy.current = false;
+          resetting.current = false;
+        }
+      });
+      writeChain.current = task.then(
+        () => undefined,
+        () => undefined,
+      );
     });
   };
 
@@ -1893,21 +1546,13 @@ export function App() {
     try {
       const localPromise = store.listBackups ? store.listBackups() : Promise.resolve([]);
       let cloudError = false;
-      let cloudPromise: Promise<BackupSummary[]>;
-      if (flags.cloudSync || storedSyncMode === "cloud") {
-        cloudPromise = listCloudBackups().catch(() => {
-          cloudError = true;
-          return [] as BackupSummary[];
-        });
-      } else {
-        const currentDrive = await readDriveState(store);
-        cloudPromise = currentDrive.connected
-          ? listDriveCloudBackups(store).catch(() => {
+      const cloudPromise =
+        flags.cloudSync || storedSyncMode === "cloud"
+          ? listCloudBackups().catch(() => {
               cloudError = true;
               return [] as BackupSummary[];
             })
           : Promise.resolve([] as BackupSummary[]);
-      }
       const [local, cloud] = await Promise.all([localPromise, cloudPromise]);
       setBackups(mergeBackupLists(local, cloud));
       if (cloudError) {
@@ -1934,11 +1579,6 @@ export function App() {
         await store.createBackup?.("manual", nowMs);
         if (flags.cloudSync || storedSyncMode === "cloud") {
           await store.runSync(() => syncCloudBackup(store, { force: true, nowMs })).catch(() => null);
-        } else {
-          const currentDrive = await readDriveState(store);
-          if (currentDrive.connected) {
-            await store.runSync(() => syncDriveCloudBackup(store, { force: true, nowMs })).catch(() => null);
-          }
         }
         await loadBackups();
         setBackupNotice("Sicherung gespeichert.");
@@ -1969,16 +1609,18 @@ export function App() {
       const jsonl =
         backup.source === "cloud"
           ? await readCloudBackupJsonl(backup.id)
-          : backup.source === "drive"
-            ? await readDriveBackupJsonl(store, backup.id)
-            : (await store.readBackupJsonl?.(backup.id)) ?? null;
+          : (await store.readBackupJsonl?.(backup.id)) ?? null;
       if (!jsonl || jsonl.trim().length === 0) {
         return false;
       }
-      if (flags.cloudSync || storedSyncMode === "cloud") {
+      if (isCloudMode) {
         return restoreCloudBackupSnapshot(store, jsonl);
       }
-      return restoreBackupSnapshot(store, jsonl);
+      if (store.restoreLocalBackup) {
+        await store.restoreLocalBackup(jsonl, { nowMs: Date.now() });
+        return true;
+      }
+      return false;
     };
     const task = run();
     writeChain.current = task.then(
@@ -2020,7 +1662,7 @@ export function App() {
       return;
     }
     if (
-      (destination === "reset" || destination === "requests") &&
+      destination === "reset" &&
       !canAdministerGroup(phase.events, phase.person, bypassPin || pinUnlocked)
     ) {
       return;
@@ -2037,6 +1679,9 @@ export function App() {
       openExport();
       return;
     }
+    if (destination === "sync") {
+      setCloudProblem(null);
+    }
     if (destination === "reset") {
       setResetScope(null);
       setResetWord("");
@@ -2047,9 +1692,6 @@ export function App() {
     }
     if (destination === "about") {
       void readPersisted().then(setPersisted);
-    }
-    if (destination === "requests") {
-      refreshRequests();
     }
     if (destination === "skills" && (phase.page === "character" || phase.page === "gear" || phase.page === "quests")) {
       prevPageRef.current = phase.page;
@@ -2092,21 +1734,12 @@ export function App() {
     const scope = resetScope;
     const person = phase.person;
     const wipeAllBackups = scope === "all" && cleanBackupsOnReset;
-    const useDriveReset = driveState.connected || Boolean(flags.driveSync);
     const run = async (): Promise<boolean> => {
       // Erst alle laufenden lokalen Schreibvorgänge abwarten, damit kein Event nach dem Reset nachrutscht.
       await writeChain.current;
       if (flags.cloudSync || storedSyncMode === "cloud") {
         return resetCloudGroup(store, scope, {
           cleanBackups: wipeAllBackups,
-          settleBeforeReset: settlementEventsForBuyerReset,
-        });
-      }
-      if (useDriveReset) {
-        return resetDriveGroup(store, scope, {
-          cleanBackups: wipeAllBackups,
-          clearPerson: wipeAllBackups,
-          requireDrive: Boolean(flags.driveSync),
           settleBeforeReset: settlementEventsForBuyerReset,
         });
       }
@@ -2126,11 +1759,7 @@ export function App() {
         busy.current = false;
         resetting.current = false;
         if (!ok) {
-          setProblem(
-            flags.driveSync && !driveState.connected
-              ? "Bitte erst mit Google Drive verbinden, damit der Reset auf allen Geräten greift."
-              : "Zurücksetzen hat nicht geklappt. Bitte später nochmal.",
-          );
+          setProblem("Zurücksetzen hat nicht geklappt. Bitte später nochmal.");
           return;
         }
         setProblem(null);
@@ -2140,7 +1769,6 @@ export function App() {
           catchUp.current = true;
         }
         clearWalkLocalStorage(scope === "all" ? null : scope);
-        setDriveState(await readDriveState(store));
         await loadBackups();
         const fresh = await store.load();
         show(fresh);
@@ -2153,39 +1781,6 @@ export function App() {
         setProblem("Zurücksetzen hat nicht geklappt. Bitte später nochmal.");
       },
     );
-  };
-
-  const readAdminBearer = async (): Promise<string> => {
-    const tokens = await store.readTokens();
-    if (tokens.admin.length > 0) {
-      return tokens.admin;
-    }
-    const snap = await store.load();
-    return snap.personId !== null && isAdminMember(snap.events, snap.personId) ? tokens.family : "";
-  };
-
-  const confirmRevoke = () => {
-    if (busy.current || revokePerson === null) {
-      return;
-    }
-    busy.current = true;
-    const person = revokePerson;
-    void readAdminBearer()
-      .then(async (bearer) => {
-        const posted = await postJson("/v1/admin/sessions/revoke", { personId: person }, bearer, fetch);
-        if (posted.status !== 200) {
-          setProblem("Anmeldungen beenden hat nicht geklappt.");
-          return;
-        }
-        setRevokePerson(null);
-        setProblem(null);
-      })
-      .catch(() => {
-        setProblem("Anmeldungen beenden hat nicht geklappt.");
-      })
-      .finally(() => {
-        busy.current = false;
-      });
   };
 
   const askStorage = () => {
@@ -2578,277 +2173,16 @@ export function App() {
     }
     let current = true;
     setRingChargesMeta(null);
-    void Promise.all([store.readMetaText(linkedMetaKey(homePerson)), store.readMetaText(ringChargesMetaKey(homePerson))]).then(
-      ([linkedVal, chargesVal]) => {
-        if (current) {
-          setLinked(linkedVal === "1");
-          setRingChargesMeta(chargesVal);
-          ringChargesRef.current = { person: homePerson, charges: parseRingChargesMeta(chargesVal) ?? 0 };
-        }
-      },
-    );
+    void store.readMetaText(ringChargesMetaKey(homePerson)).then((chargesVal) => {
+      if (current) {
+        setRingChargesMeta(chargesVal);
+        ringChargesRef.current = { person: homePerson, charges: parseRingChargesMeta(chargesVal) ?? 0 };
+      }
+    });
     return () => {
       current = false;
     };
   }, [homePerson, store]);
-
-  const finishSignIn = async (credential: string, dropLocal: boolean) => {
-    const snap = await store.load();
-    let posted: { status: number; json: unknown; epoch: number | null };
-    try {
-      posted = await postIdentity("/v1/identity/signin", signInBody(snap.deviceId, credential), "", fetch);
-    } catch {
-      setGoogleHint(HINT_DENIED);
-      return;
-    }
-    const plan = planSignIn(posted.status, posted.json);
-    if (!dropLocal && signInAgain && snap.events.length > 0 && plan.action === "store" && plan.personId !== snap.personId) {
-      setDiscard(credential);
-      setGoogleHint(null);
-      return;
-    }
-    if (plan.action === "request") {
-      setGoogleHint(null);
-      setDiscard(null);
-      setMenu(false);
-      setPhase({ kind: "request", credential, person: null, hint: null, dropLocal });
-      return;
-    }
-    if (plan.action !== "store") {
-      setGoogleHint(plan.message);
-      return;
-    }
-    await applySession(plan.personId, plan.sessionToken, plan.deviceId, dropLocal, posted.epoch);
-  };
-
-  const applySession = async (personId: PersonId, sessionToken: string, deviceId: string, dropLocal: boolean, epoch: number | null) => {
-    const snap = await store.load();
-    if (dropLocal) {
-      await store.forgetEvents(null);
-    }
-    await store.putToken(TOKEN_FAMILY, sessionToken);
-    if (epoch !== null && (await store.readMetaNumber(META_EPOCH)) === null) {
-      await store.writeMeta([[META_EPOCH, epoch]]);
-    }
-    setSignInAgain(false);
-    if (deviceId !== snap.deviceId) {
-      await store.setDeviceId(deviceId);
-    }
-    await store.writeMeta([[linkedMetaKey(personId), "1"]]);
-    await store.choosePerson(personId);
-    const tokens = await store.readTokens();
-    setAccess({ family: tokens.family, pending: tokens.pending, admin: tokens.admin.length > 0 });
-    setLinked(true);
-    setGoogleHint(null);
-    setDiscard(null);
-    const fresh = await store.load();
-    const nowMs = Date.now();
-    setNow(nowMs);
-    setPhase(openHero(fresh, nowMs));
-    syncRef.current?.requestSync();
-  };
-
-  const leaveAsk = () => {
-    void store.load().then((snap) => {
-      const nowMs = Date.now();
-      setNow(nowMs);
-      setPhase(phaseFor(snap, { kind: "loading" }, nowMs));
-    });
-  };
-
-  const sendRequest = async () => {
-    if (phase.kind !== "request" || phase.person === null || busy.current) {
-      return;
-    }
-    busy.current = true;
-    const asking = phase;
-    const person = asking.person;
-    if (person === null) {
-      busy.current = false;
-      return;
-    }
-    try {
-      const snap = await store.load();
-      const deviceKey = await ensureDeviceKey(store, false);
-      const posted = await postJson(
-        "/v1/identity/request",
-        joinRequestBody(snap.deviceId, asking.credential, deviceKey, person),
-        "",
-        fetch,
-      );
-      const plan = planJoinRequest(posted.status, posted.json);
-      if (plan.action === "known") {
-        await finishSignIn(asking.credential, asking.dropLocal);
-        return;
-      }
-      if (plan.action === "hint") {
-        setPhase({ ...asking, hint: plan.message });
-        return;
-      }
-      setPhase({
-        kind: "waiting",
-        credential: asking.credential,
-        requestId: plan.requestId,
-        person,
-        deviceId: snap.deviceId,
-        dropLocal: asking.dropLocal,
-      });
-    } catch {
-      setPhase({ ...asking, hint: HINT_DENIED });
-    } finally {
-      busy.current = false;
-    }
-  };
-
-  const refreshRequests = () => {
-    void readAdminBearer().then(async (bearer) => {
-      if (bearer.length === 0) {
-        setOpenRequests([]);
-        return;
-      }
-      try {
-        const posted = await getJson("/v1/admin/requests", bearer, fetch);
-        setOpenRequests(readOpenRequests(posted.json));
-      } catch {
-        setOpenRequests([]);
-      }
-    });
-  };
-
-  const decideRequest = (id: string, decision: "approve" | "decline") => {
-    setRequestProblem(null);
-    void readAdminBearer().then(async (bearer) => {
-      try {
-        const posted = await postJson("/v1/admin/requests/decide", decideBody(id, decision), bearer, fetch);
-        const code = posted.json !== null && typeof posted.json === "object" && "code" in posted.json ? posted.json.code : null;
-        if (posted.status === 409 && code === "person_taken") {
-          setRequestProblem(HINT_PERSON_TAKEN);
-        } else if (posted.status === 429 && code === "session_limit") {
-          setRequestProblem(HINT_SESSION_LIMIT);
-        } else if (posted.status !== 200) {
-          setRequestProblem(HINT_DENIED);
-        }
-      } catch {
-        setRequestProblem(HINT_DENIED);
-      }
-      refreshRequests();
-    });
-  };
-
-  const signOut = () => {
-    if (busy.current || resetting.current) {
-      return;
-    }
-    busy.current = true;
-    resetting.current = true;
-    const task = writeChain.current.then(async () => {
-      try {
-        const tokens = await store.readTokens();
-        if (tokens.family.length > 0) {
-          await postSignOut(tokens.family, fetch);
-        }
-        await disconnectGoogleDrive(store).catch(() => undefined);
-        await store.wipeDevice();
-        setMenu(false);
-        setAccess({ family: "", pending: "", admin: false });
-        setLinked(false);
-        setPinHash("");
-        setPinUnlocked(false);
-        setDriveState({ connected: false, folderId: "", folderName: "CaliFit", fileId: "", fileName: GROUP_FILE_NAME });
-        setOpenRequests([]);
-        setSignInAgain(false);
-        setGoogleHint(null);
-        setLinkHint(null);
-        setDiscard(null);
-        setReward(null);
-        setExercise(null);
-        setAmount("");
-        setRunMode("jog");
-        setProblem(null);
-        setReally(false);
-        setPhase({ kind: "who" });
-      } finally {
-        busy.current = false;
-        resetting.current = false;
-      }
-    });
-    writeChain.current = task.then(
-      () => undefined,
-      () => undefined,
-    );
-  };
-
-  const beginSignIn = async (credential: string) => {
-    if (!signInAgain) {
-      const snap = await store.load();
-      const tokens = await store.readTokens();
-      if (signInGate(snap.events.length, tokens.family.length > 0) === "ask") {
-        setDiscard(credential);
-        setGoogleHint(null);
-        return;
-      }
-    }
-    await finishSignIn(credential, false);
-  };
-
-  const confirmDiscard = async () => {
-    const credential = discard;
-    if (credential === null) {
-      return;
-    }
-    setDiscard(null);
-    await finishSignIn(credential, true);
-  };
-
-  const saveEntries = () => {
-    void store.exportJson().then(async (text) => {
-      try {
-        const outcome = await shareText(text, {
-          share: typeof navigator.share === "function" ? (data) => navigator.share(data) : undefined,
-          writeText: (value) => navigator.clipboard.writeText(value),
-        });
-        if (outcome !== "copied") {
-          return;
-        }
-        setExportCopied(true);
-        if (exportTimer.current !== null) {
-          window.clearTimeout(exportTimer.current);
-        }
-        exportTimer.current = window.setTimeout(() => {
-          exportTimer.current = null;
-          setExportCopied(false);
-        }, 1600);
-      } catch {
-        // Teilen abgebrochen.
-      }
-    });
-  };
-
-  const beginLink = async (credential: string) => {
-    if (phase.kind !== "home") {
-      return;
-    }
-    const tokens = await store.readTokens();
-    if (tokens.family.length === 0) {
-      return;
-    }
-    const deviceKey = await store.getToken(TOKEN_DEVICE_KEY);
-    let posted: { status: number; json: unknown };
-    try {
-      posted = await postIdentity("/v1/identity/link", linkBody(phase.deviceId, credential, deviceKey), tokens.family, fetch);
-    } catch {
-      setLinkHint(HINT_LINK);
-      return;
-    }
-    const plan = planLink(posted.status, posted.json);
-    if (plan.action === "hint") {
-      setLinkHint(plan.message);
-      return;
-    }
-    await store.writeMeta([[linkedMetaKey(phase.person), "1"]]);
-    setLinked(true);
-    setLinkHint(null);
-  };
 
   const finishHero = () => {
     if (phase.kind !== "hero" || phase.moment || busy.current || resetting.current) {
@@ -2916,70 +2250,6 @@ export function App() {
       );
   };
 
-  const waitingId = phase.kind === "waiting" ? phase.requestId : null;
-  const waitingDevice = phase.kind === "waiting" ? phase.deviceId : null;
-  const waitingPerson = phase.kind === "waiting" ? phase.person : null;
-  const waitingCred = phase.kind === "waiting" ? phase.credential : null;
-  const waitingDrop = phase.kind === "waiting" ? phase.dropLocal : false;
-  useEffect(() => {
-    if (waitingId === null || waitingDevice === null || waitingPerson === null || waitingCred === null) {
-      return;
-    }
-    const waiting = { requestId: waitingId, deviceId: waitingDevice, person: waitingPerson, credential: waitingCred, dropLocal: waitingDrop };
-    let stop = false;
-    let inFlight = false;
-    const tick = async () => {
-      if (inFlight || stop || document.visibilityState === "hidden") {
-        return;
-      }
-      inFlight = true;
-      try {
-        const key = await store.getToken(TOKEN_DEVICE_KEY);
-        let posted: { status: number; json: unknown; epoch: number | null };
-        try {
-          posted = await getJson(pollPath(waiting.requestId, waiting.deviceId), "", fetch, pollHeaders(key));
-        } catch {
-          return;
-        }
-        if (stop) {
-          return;
-        }
-        const plan = planPoll(posted.status, posted.json);
-        if (plan.action === "approved") {
-          stop = true;
-          await applySession(plan.personId, plan.sessionToken, waiting.deviceId, waiting.dropLocal, posted.epoch);
-          return;
-        }
-        const hint = pollHint(plan);
-        if (hint !== null) {
-          stop = true;
-          setPhase({
-            kind: "request",
-            credential: waiting.credential,
-            person: waiting.person,
-            hint,
-            dropLocal: waiting.dropLocal,
-          });
-        }
-      } finally {
-        inFlight = false;
-      }
-    };
-    void tick();
-    const timer = window.setInterval(() => void tick(), POLL_MS);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        void tick();
-      }
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      stop = true;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [waitingId, waitingDevice, waitingPerson, waitingCred, waitingDrop, store]);
-
   const isCloudMode = Boolean(flags.cloudSync) || storedSyncMode === "cloud";
   const effectiveCloudSetup = cloudSetupState ?? Boolean(flags.cloudSetupDone);
   const effectiveCloudAuth = cloudSignedIn ?? Boolean(flags.cloudAuthenticated);
@@ -2990,24 +2260,13 @@ export function App() {
     phase.kind !== "loading" &&
     phase.kind !== "failed" &&
     phase.kind !== "setup-failed";
-  const driveSyncGate =
-    !isCloudMode &&
-    flagsReady &&
-    Boolean(flags.driveSync) &&
-    !driveState.connected &&
-    driveState.fileId.length === 0 &&
-    (phase.kind !== "home" || phase.events.length === 0) &&
-    joinOffer.current === null &&
-    phase.kind !== "loading" &&
-    phase.kind !== "failed" &&
-    phase.kind !== "setup-failed";
-  const anySyncGate = cloudSyncGate || driveSyncGate;
-  const ready = phase.kind === "who" || phase.kind === "home" || phase.kind === "hero" || phase.kind === "request" || phase.kind === "waiting";
-  const scenic = anySyncGate || phase.kind === "who" || phase.kind === "request" || phase.kind === "waiting" || phase.kind === "setup-failed" || phase.kind === "failed";
+  const anySyncGate = cloudSyncGate;
+  const ready = phase.kind === "who" || phase.kind === "home" || phase.kind === "hero";
+  const scenic = anySyncGate || phase.kind === "who" || phase.kind === "setup-failed" || phase.kind === "failed";
   const day = today({ now: () => now });
 
   return (
-    <main class={scenic ? "shell who-shell" : "shell"} data-engine={ENGINE_ID} data-ready={ready ? "1" : "0"} data-google={flagsReady ? (flags.googleClientId ? "on" : "off") : "pending"}>
+    <main class={scenic ? "shell who-shell" : "shell"} data-engine={ENGINE_ID} data-ready={ready ? "1" : "0"}>
       {anySyncGate || (phase.kind !== "home" && phase.kind !== "hero") ? <h1 class="brand">CaliFit RPG</h1> : null}
       {reloadHintVisible(updateHint) ? (
         <p class="update-banner" role="status">
@@ -3056,9 +2315,7 @@ export function App() {
             ) : (
               <div class="repair-box" data-testid="repair-box">
                 <p class="repair-note">
-                  {flags.driveSync
-                    ? "Setzt nur den lokalen Browser-Speicher zurück. Euer Familienstand auf Google Drive bleibt vollständig erhalten."
-                    : "Setzt nur den lokalen Browser-Speicher zurück. Euer Familienspeicher bleibt vollständig erhalten."}
+                  Setzt nur den lokalen Browser-Speicher zurück. Euer Familienspeicher bleibt vollständig erhalten.
                 </p>
                 {repairHint ? (
                   <p class="problem pill-line" data-testid="repair-hint" role="status">
@@ -3105,22 +2362,6 @@ export function App() {
           <Band disabled current={null} onNavigate={() => undefined} />
         </>
       ) : null}
-      {phase.kind === "who" && flagsReady && !flags.cloudSync && !flags.driveSync && flags.googleClientId && signInAgain ? (
-        <SignInAgain
-          clientId={flags.googleClientId}
-          onCredential={(credential) => void beginSignIn(credential)}
-          onUnavailable={() => setGoogleHint(HINT_DENIED)}
-        />
-      ) : null}
-      {phase.kind === "who" && flagsReady && !flags.cloudSync && !flags.driveSync && flags.googleClientId && !signInAgain ? (
-        <div data-testid="google-slot">
-          <GoogleButton
-            clientId={flags.googleClientId}
-            onCredential={(credential) => void beginSignIn(credential)}
-            onUnavailable={() => setGoogleHint(HINT_DENIED)}
-          />
-        </div>
-      ) : null}
       {cloudSyncGate ? (
         <CloudOnboarding
           setupDone={effectiveCloudSetup}
@@ -3137,196 +2378,9 @@ export function App() {
           }}
         />
       ) : null}
-      {driveSyncGate && driveState.fileId.length === 0 ? (
-        <ScreenCard title="Willkommen" testId="screen-drive-onboarding">
-          {driveProblem ? (
-            <p class="problem pill-line" data-testid="drive-problem" role="status">
-              {driveProblem}
-            </p>
-          ) : null}
-          {onboardConfirm !== null && localEventCount > 0 ? (
-            <div class="onboard-block" data-testid="onboard-confirm">
-              <p class="problem pill-line">
-                Auf diesem Gerät sind {localEventCount} lokale Einträge ohne Google-Drive-Verknüpfung gespeichert.
-              </p>
-              <button type="button" class="wood-btn" data-testid="onboard-confirm-backup" disabled={driveBusy} onClick={saveEntries}>
-                {exportCopied ? "Lokal gesichert" : "Lokal sichern"}
-              </button>
-              {onboardConfirm === "create" ? (
-                <>
-                  <OrangeButton
-                    label={driveBusy ? "Verbinde …" : "Mit lokalen Daten starten"}
-                    testId="onboard-confirm-keep"
-                    disabled={driveBusy}
-                    onClick={() => startNewDriveGroup(false)}
-                  />
-                  <button
-                    type="button"
-                    class="wood-btn"
-                    data-testid="onboard-confirm-purge"
-                    disabled={driveBusy}
-                    onClick={() => startNewDriveGroup(true)}
-                  >
-                    {driveBusy ? "Verbinde …" : "Leer starten (lokale ersetzen)"}
-                  </button>
-                </>
-              ) : (
-                <OrangeButton
-                  label={driveBusy ? "Verbinde …" : "Verbinden & lokal ersetzen"}
-                  testId="onboard-confirm-purge"
-                  disabled={driveBusy}
-                  onClick={() => (onboardConfirm === "sync-own" ? connectDrive(false, true) : joinDriveFile(true))}
-                />
-              )}
-              <button
-                type="button"
-                class="wood-btn"
-                data-testid="onboard-confirm-cancel"
-                disabled={driveBusy}
-                onClick={() => setOnboardConfirm(null)}
-              >
-                Abbrechen
-              </button>
-            </div>
-          ) : (
-            <>
-              <div class="onboard-block">
-                <p class="members-section-label">Bestehende Gruppe (gleiches Google-Konto)</p>
-                <OrangeButton
-                  label={driveBusy ? "Verbinde …" : "Mit Google Drive anmelden & laden"}
-                  testId="onboard-sync-own"
-                  disabled={driveBusy}
-                  onClick={() => (localEventCount > 0 ? setOnboardConfirm("sync-own") : connectDrive(false, true))}
-                />
-              </div>
-              {flags.googlePickerApiKey ? (
-                <>
-                  <div class="onboard-divider" aria-hidden="true">
-                    <span>oder</span>
-                  </div>
-                  <div class="onboard-block">
-                    <p class="members-section-label">Eingeladenes Familienmitglied</p>
-                    <button
-                      type="button"
-                      class="wood-btn"
-                      data-testid="onboard-join"
-                      disabled={driveBusy}
-                      onClick={() => (localEventCount > 0 ? setOnboardConfirm("join") : joinDriveFile(true))}
-                    >
-                      {driveBusy ? "Verbinde …" : "Geteilte califit-gruppe.jsonl wählen"}
-                    </button>
-                  </div>
-                </>
-              ) : null}
-              <div class="onboard-divider" aria-hidden="true">
-                <span>oder</span>
-              </div>
-              <div class="onboard-block">
-                <p class="members-section-label">Neue Gruppe gründen</p>
-                <input
-                  type="text"
-                  maxLength={24}
-                  placeholder="Dein Name (Admin) …"
-                  aria-label="Dein Name"
-                  data-testid="onboard-admin-name"
-                  value={adminDraft}
-                  onInput={(event) => setAdminDraft(event.currentTarget.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && cleanMemberName(adminDraft).length > 0) {
-                      if (localEventCount > 0) {
-                        setOnboardConfirm("create");
-                      } else {
-                        startNewDriveGroup(true);
-                      }
-                    }
-                  }}
-                />
-                <input
-                  type="text"
-                  maxLength={180}
-                  placeholder="Weitere Namen (Komma, optional)"
-                  aria-label="Weitere Familienmitglieder (optional, mit Komma getrennt)"
-                  data-testid="onboard-extra-members"
-                  value={extraMembersDraft}
-                  onInput={(event) => setExtraMembersDraft(event.currentTarget.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && cleanMemberName(adminDraft).length > 0) {
-                      if (localEventCount > 0) {
-                        setOnboardConfirm("create");
-                      } else {
-                        startNewDriveGroup(true);
-                      }
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  class="wood-btn"
-                  data-testid="onboard-create"
-                  disabled={driveBusy || cleanMemberName(adminDraft).length === 0}
-                  onClick={() => (localEventCount > 0 ? setOnboardConfirm("create") : startNewDriveGroup(true))}
-                >
-                  {driveBusy ? "Verbinde …" : "Neue Familiengruppe starten"}
-                </button>
-              </div>
-            </>
-          )}
-          <InstallHint prompt={installPrompt} />
-        </ScreenCard>
-      ) : null}
-      {phase.kind === "who" && googleHint ? (
-        <p class="problem pill-line" data-testid="google-hint" role="status" aria-live="polite">
-          {googleHint}
-        </p>
-      ) : null}
-      {phase.kind === "who" && discard !== null ? (
-        <DiscardCard copied={exportCopied} onSave={saveEntries} onYes={() => void confirmDiscard()} onNo={() => setDiscard(null)} />
-      ) : null}
-      {phase.kind === "request" ? (
-        <ScreenCard title="Wer bist du?" testId="request-screen">
-          {phase.hint ? (
-            <p class="problem pill-line" data-testid="request-hint" role="status" aria-live="polite">
-              {phase.hint}
-            </p>
-          ) : null}
-          <div class="people">
-            {REQUEST_PERSONS.map((person) => (
-              <PersonButton
-                key={person}
-                person={person}
-                testId={`request-person-${person}`}
-                selected={phase.person === person}
-                onClick={() => setPhase({ ...phase, person, hint: null })}
-              />
-            ))}
-          </div>
-          <OrangeButton label={REQUEST_SEND} testId="request-send" disabled={phase.person === null} onClick={() => void sendRequest()} />
-          <button type="button" class="wood-btn" data-testid="request-cancel" onClick={leaveAsk}>
-            Abbrechen
-          </button>
-        </ScreenCard>
-      ) : null}
-      {phase.kind === "waiting" ? (
-        <ScreenCard title={WAIT_TITLE} testId="wait-screen">
-          <button type="button" class="wood-btn" data-testid="wait-cancel" onClick={leaveAsk}>
-            Abbrechen
-          </button>
-        </ScreenCard>
-      ) : null}
-      {!anySyncGate && phase.kind === "who" && discard === null && flagsReady && (flags.cloudSync || joinOffer.current !== null || driveState.connected || driveState.fileId.length > 0 || (!flags.driveSync && flags.googleClientId === null && flags.familyJoin)) ? (
+      {!anySyncGate && phase.kind === "who" && flagsReady && (flags.cloudSync || joinOffer.current !== null || flags.familyJoin) ? (
         <ScreenCard title="Wer bist du?">
           {problem ? <p class="problem pill-line">{problem}</p> : null}
-          {driveProblem ? <p class="problem pill-line">{driveProblem}</p> : null}
-          {flags.driveSync && driveState.fileId.length > 0 && !driveState.connected ? (
-            <div class="onboard-block" data-testid="who-drive-reauth">
-              <OrangeButton
-                label={driveBusy ? "Verbinde …" : "Google Drive wieder verbinden"}
-                testId="who-drive-reauth-btn"
-                disabled={driveBusy}
-                onClick={() => connectDrive(false, false)}
-              />
-            </div>
-          ) : null}
           <div class="people">
             {whoMembers.map((member) => (
               <PersonButton key={member.id} person={member.id} label={member.name} onClick={() => pick(member.id)} />
@@ -3379,13 +2433,6 @@ export function App() {
           </div>
         </Modal>
       ) : null}
-      {!anySyncGate && phase.kind === "hero" && signInAgain && flags.googleClientId ? (
-        <SignInAgain
-          clientId={flags.googleClientId}
-          onCredential={(credential) => void beginSignIn(credential)}
-          onUnavailable={() => setGoogleHint(HINT_DENIED)}
-        />
-      ) : null}
       {!anySyncGate && phase.kind === "hero" && notice ? (
         <p class="notice" role="status" data-testid="reset-notice">
           {notice}
@@ -3421,14 +2468,7 @@ export function App() {
           amount={amount}
           problem={problem}
           really={really}
-          onMenu={() => {
-            setMenu((open) => {
-              if (!open) {
-                refreshRequests();
-              }
-              return !open;
-            });
-          }}
+          onMenu={() => setMenu((open) => !open)}
           onNavigate={go}
           onExport={() => go("export")}
           onRequirePin={requirePin}
@@ -4470,45 +3510,35 @@ export function App() {
           lastSync={lastSync}
           syncDelay={syncDelay}
           notice={notice}
-          suppressCompanionIntro={pinDialog.open || notice !== null || signInAgain}
+          suppressCompanionIntro={pinDialog.open || notice !== null}
           unsentCount={unsent}
           queueCount={queue.count}
           resetScope={resetScope}
           resetWord={resetWord}
           cleanBackups={cleanBackupsOnReset}
           persisted={persisted}
-          revokePerson={revokePerson}
           onDismissNotice={dismissNotice}
           onToggleCleanBackups={setCleanBackupsOnReset}
           onResetScope={setResetScope}
           onResetWord={setResetWord}
           onConfirmReset={confirmReset}
-          onPickRevoke={setRevokePerson}
-          onConfirmRevoke={confirmRevoke}
           onAskStorage={askStorage}
           warn={
             staleHint ||
             syncNeedsAttention(
               syncLabel,
-              Boolean(flags.cloudSync) || driveState.connected || driveState.fileId.length > 0 || access.family.length > 0 || signInAgain
-                ? queue.oldestMs
-                : null,
+              Boolean(flags.cloudSync) || access.family.length > 0 ? queue.oldestMs : null,
               clock,
             )
           }
           syncWarn={syncNeedsAttention(
             syncLabel,
-            Boolean(flags.cloudSync) || driveState.connected || driveState.fileId.length > 0 || access.family.length > 0 || signInAgain
-              ? queue.oldestMs
-              : null,
+            Boolean(flags.cloudSync) || access.family.length > 0 ? queue.oldestMs : null,
             clock,
           )}
           adminStale={staleHint}
           onSyncNow={() => {
-            if (!driveState.connected && driveState.fileId.length > 0 && flags.googleClientId && flags.driveSync) {
-              connectDrive(false, false);
-              return;
-            }
+            setCloudProblem(null);
             syncRef.current?.requestSync();
           }}
           onBack={back}
@@ -4517,27 +3547,7 @@ export function App() {
           renewDisabled={renewing || access.pending.length > 0}
           onRenew={renew}
           installPrompt={installPrompt}
-          googleClientId={flags.googleClientId}
-          linked={linked}
-          linkHint={linkHint}
-          onLink={(credential) => void beginLink(credential)}
-          onLinkUnavailable={() => setLinkHint(HINT_LINK)}
-          signInHint={googleHint}
-          onSignIn={(credential) => void beginSignIn(credential)}
-          onSignOut={signOut}
-          signInAgain={signInAgain}
-          onSignInUnavailable={() => setGoogleHint(HINT_LINK)}
-          askingDiscard={discard !== null}
-          discardCopied={exportCopied}
-          onDiscardSave={saveEntries}
-          onDiscardYes={() => void confirmDiscard()}
-          onDiscardNo={() => setDiscard(null)}
           familyJoin={flags.familyJoin}
-          driveSyncAvailable={Boolean(!flags.cloudSync && flags.googleClientId && flags.driveSync)}
-          drivePickerAvailable={Boolean(flags.googlePickerApiKey)}
-          driveState={driveState}
-          driveBusy={driveBusy}
-          driveProblem={driveProblem}
           cloudSyncAvailable={isCloudMode}
           cloudBusy={cloudBusy}
           cloudProblem={cloudProblem}
@@ -4546,13 +3556,6 @@ export function App() {
           onCloudExport={handleCloudExport}
           onCloudChangePasscode={(curr, next) => changeCloudPasscode(curr, next)}
           onCloudLogout={handleCloudLogout}
-          onConnectDrive={(pickFolder) => connectDrive(pickFolder, false)}
-          onJoinDriveFile={() => joinDriveFile(false)}
-          onDisconnectDrive={disconnectDrive}
-          onLoadDriveShares={() => listDriveGroupShares(store)}
-          onShareDriveEmail={(email) => shareDriveGroupFile(store, email)}
-          onRevokeDriveShare={(permissionId) => revokeDriveGroupShare(store, permissionId)}
-          onResetLocalDevice={resetLocalDevice}
           hasPin={pinHash.length > 0}
           pinUnlocked={pinUnlocked}
           onAddMember={addMember}
@@ -4565,9 +3568,6 @@ export function App() {
           backupNotice={backupNotice}
           onCreateBackup={createManualBackup}
           onRestoreBackup={restoreBackup}
-          openRequests={openRequests}
-          requestProblem={requestProblem}
-          onDecide={decideRequest}
         />
       ) : null}
     </main>
@@ -4671,14 +3671,11 @@ function Home(props: {
   resetWord: string;
   cleanBackups: boolean;
   persisted: boolean;
-  revokePerson: PersonId | null;
   onDismissNotice: () => void;
   onToggleCleanBackups: (checked: boolean) => void;
   onResetScope: (scope: string) => void;
   onResetWord: (value: string) => void;
   onConfirmReset: () => void;
-  onPickRevoke: (person: PersonId) => void;
-  onConfirmRevoke: () => void;
   onAskStorage: () => void;
   warn: boolean;
   syncWarn: boolean;
@@ -4690,27 +3687,7 @@ function Home(props: {
   renewDisabled: boolean;
   onRenew: () => void;
   installPrompt: InstallPrompt | null;
-  googleClientId: string | null;
-  linked: boolean;
-  linkHint: string | null;
-  onLink: (credential: string) => void;
-  onLinkUnavailable: () => void;
-  signInHint: string | null;
-  onSignIn: (credential: string) => void;
-  onSignOut: () => void;
-  onSignInUnavailable: () => void;
-  signInAgain: boolean;
-  askingDiscard: boolean;
-  discardCopied: boolean;
-  onDiscardSave: () => void;
-  onDiscardYes: () => void;
-  onDiscardNo: () => void;
   familyJoin: boolean;
-  driveSyncAvailable: boolean;
-  drivePickerAvailable: boolean;
-  driveState: DriveConnectionState;
-  driveBusy: boolean;
-  driveProblem: string | null;
   cloudSyncAvailable: boolean;
   cloudBusy: boolean;
   cloudProblem: string | null;
@@ -4719,13 +3696,6 @@ function Home(props: {
   onCloudExport: () => Promise<void>;
   onCloudChangePasscode: (currentPw: string, nextPw: string) => Promise<void>;
   onCloudLogout: () => void;
-  onConnectDrive: (pickFolder: boolean) => void;
-  onJoinDriveFile: () => void;
-  onDisconnectDrive: () => void;
-  onLoadDriveShares: () => Promise<DriveShare[]>;
-  onShareDriveEmail: (email: string) => Promise<DriveShare>;
-  onRevokeDriveShare: (permissionId: string) => Promise<boolean>;
-  onResetLocalDevice: () => void;
   hasPin: boolean;
   pinUnlocked: boolean;
   onAddMember: (name: string) => void;
@@ -4738,9 +3708,6 @@ function Home(props: {
   backupNotice: string | null;
   onCreateBackup: () => void;
   onRestoreBackup: (backup: BackupSummary) => void;
-  openRequests: OpenRequest[];
-  requestProblem: string | null;
-  onDecide: (id: string, decision: "approve" | "decline") => void;
 }) {
   const { phase } = props;
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -4763,7 +3730,7 @@ function Home(props: {
   );
   const isAdmin = isAdminMember(phase.events, phase.person);
   const pinAllows = !props.hasPin || props.pinUnlocked;
-  const manageFamily = pinAllows && canManageFamily(phase.person, props.admin, props.family, props.linked, isAdmin);
+  const manageFamily = pinAllows && canManageFamily(phase.person, props.admin, props.family, false, isAdmin);
   const joinLink = familyJoinLink(phase.person, props.admin, props.family, window.location.origin, isAdmin);
   useEffect(() => {
     return () => {
@@ -4998,23 +3965,19 @@ function Home(props: {
             </button>
           </p>
         ) : null}
-        {props.signInAgain && props.googleClientId && !props.driveSyncAvailable && !props.driveState.connected && props.driveState.fileId.length === 0 ? (
-          <SignInAgain
-            clientId={props.googleClientId}
-            onCredential={props.onSignIn}
-            onUnavailable={props.onSignInUnavailable}
-          />
-        ) : null}
         {props.menu ? (
           <>
             <div class="menu-dim" onClick={() => props.onMenu()} />
             <div class="menu" role="dialog" aria-label="Menü">
-              {props.askingDiscard ? (
-                <DiscardCard copied={props.discardCopied} onSave={props.onDiscardSave} onYes={props.onDiscardYes} onNo={props.onDiscardNo} />
-              ) : null}
               <div class="menu-account" data-testid="menu-account">
                 <strong>{nameById[phase.person] ?? phase.person}</strong>
-                {props.cloudSyncAvailable || props.driveState.connected || props.linked ? <span class="menu-account-dot" aria-label={MENU_LINKED} /> : null}
+                {props.cloudSyncAvailable ? (
+                  <span
+                    class={props.syncWarn || props.cloudProblem ? "menu-account-dot is-warn" : "menu-account-dot"}
+                    role="img"
+                    aria-label={props.syncWarn || props.cloudProblem ? "Synchronisation prüfen" : "Angemeldet"}
+                  />
+                ) : null}
               </div>
               {props.adminStale ? (
                 <p class="menu-hint" data-testid="admin-stale-hint">
@@ -5046,51 +4009,14 @@ function Home(props: {
                 <span class="menu-pill">{members.length}</span>
               </button>
               <button type="button" class="wood-btn menu-row-btn" data-testid="menu-sync" onClick={() => props.onNavigate("sync")}>
-                <span>{props.cloudSyncAvailable ? "Familien-Sync" : props.driveState.connected || props.driveSyncAvailable ? "Google Drive" : "Abgleich"}</span>
+                <span>{props.cloudSyncAvailable ? "Familien-Sync" : "Abgleich"}</span>
                 {props.syncWarn ? (
                   <span class="menu-warn-dot" data-testid="menu-sync-warn" aria-hidden="true" />
-                ) : props.cloudSyncAvailable || props.driveState.connected ? (
+                ) : props.cloudSyncAvailable ? (
                   <span class="menu-account-dot" aria-hidden="true" />
                 ) : null}
               </button>
-              {!props.driveState.connected && !props.driveSyncAvailable && menuGoogle(props.googleClientId, props.linked, props.family, props.signInAgain) === "link" && props.googleClientId ? (
-                <div data-testid="menu-google-link">
-                  <p>{MENU_LINK}</p>
-                  <GoogleButton clientId={props.googleClientId} onCredential={props.onLink} onUnavailable={props.onLinkUnavailable} />
-                  {props.linkHint ? (
-                    <p class="problem" data-testid="link-hint" role="status" aria-live="polite">
-                      {props.linkHint}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-              {!props.driveState.connected && !props.driveSyncAvailable && menuGoogle(props.googleClientId, props.linked, props.family, props.signInAgain) === "signin" && props.googleClientId ? (
-                <div data-testid="menu-google-signin">
-                  {props.signInAgain ? (
-                    <>
-                      <p data-testid="signin-status">{STATUS_SIGN_IN}</p>
-                      <p data-testid="signin-again-label">{SIGN_IN_AGAIN}</p>
-                    </>
-                  ) : null}
-                  <GoogleButton
-                    clientId={props.googleClientId}
-                    autoSelect={props.signInAgain}
-                    onCredential={props.onSignIn}
-                    onUnavailable={props.onSignInUnavailable}
-                  />
-                  {props.signInHint ? (
-                    <p class="problem" data-testid="google-hint" role="status" aria-live="polite">
-                      {props.signInHint}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-              {!props.driveState.connected && manageFamily && props.googleClientId && props.openRequests.length > 0 ? (
-                <button type="button" class="wood-btn" data-testid="menu-requests" onClick={() => props.onNavigate("requests")}>
-                  {requestMenuLabel(props.openRequests.length)}
-                </button>
-              ) : null}
-              {!props.driveState.connected && manageFamily && props.familyJoin ? (
+              {manageFamily && props.familyJoin ? (
                 <button type="button" class="wood-btn" data-testid="menu-share" onClick={() => props.onRequirePin(() => void shareLink())}>
                   {copied ? "Kopiert" : "Link teilen"}
                 </button>
@@ -5103,14 +4029,9 @@ function Home(props: {
                   v{APP_VERSION}
                 </button>
               </div>
-              {!props.driveState.connected && !props.driveSyncAvailable && manageFamily ? (
+              {manageFamily ? (
                 <button type="button" class="wood-btn menu-danger" data-testid="menu-reset" onClick={() => props.onNavigate("reset")}>
                   Daten zurücksetzen
-                </button>
-              ) : null}
-              {!props.driveState.connected && props.googleClientId && (props.linked || props.family.length > 0) ? (
-                <button type="button" class="wood-btn" data-testid="menu-signout" onClick={() => props.onRequirePin(props.onSignOut)}>
-                  Abmelden
                 </button>
               ) : null}
             </div>
@@ -5128,27 +4049,6 @@ function Home(props: {
             onClick={props.onDismissProblem}
           >
             ×
-          </button>
-        </div>
-      ) : null}
-      {!phase.capture &&
-      phase.page !== "sync" &&
-      !props.driveState.connected &&
-      props.driveState.fileId.length > 0 &&
-      props.driveSyncAvailable &&
-      props.syncLabel === STATUS_SIGN_IN ? (
-        <div class="drive-reauth-bar" role="status" data-testid="drive-reauth-bar">
-          <span>
-            {props.queueCount > 0 ? `Google Drive neu verbinden (${props.queueCount} ungesendet)` : "Google Drive neu verbinden"}
-          </span>
-          <button
-            type="button"
-            class="drive-reauth-btn"
-            data-testid="drive-reauth-btn"
-            disabled={props.driveBusy}
-            onClick={() => props.onConnectDrive(false)}
-          >
-            {props.driveBusy ? "Verbinde …" : "Neu verbinden"}
           </button>
         </div>
       ) : null}
@@ -5325,11 +4225,6 @@ function Home(props: {
           lastSync={props.lastSync}
           syncDelay={props.syncDelay}
           queueCount={props.queueCount}
-          driveSyncAvailable={props.driveSyncAvailable}
-          drivePickerAvailable={props.drivePickerAvailable}
-          driveState={props.driveState}
-          driveBusy={props.driveBusy}
-          driveProblem={props.driveProblem}
           cloudSyncAvailable={props.cloudSyncAvailable}
           cloudBusy={props.cloudBusy}
           cloudProblem={props.cloudProblem}
@@ -5339,12 +4234,6 @@ function Home(props: {
           onCloudChangePasscode={pinAllows && (isAdmin || props.pinUnlocked) ? props.onCloudChangePasscode : undefined}
           onCloudLogout={pinAllows && (isAdmin || props.pinUnlocked) ? props.onCloudLogout : undefined}
           onSyncNow={props.onSyncNow}
-          onConnectDrive={props.onConnectDrive}
-          onJoinDriveFile={props.onJoinDriveFile}
-          onDisconnectDrive={props.onDisconnectDrive}
-          onLoadDriveShares={props.onLoadDriveShares}
-          onShareDriveEmail={props.onShareDriveEmail}
-          onRevokeDriveShare={props.onRevokeDriveShare}
           onOpenBackups={pinAllows && (isAdmin || props.pinUnlocked) ? () => props.onNavigate("reset") : undefined}
           onBack={props.onBack}
         />
@@ -5365,38 +4254,20 @@ function Home(props: {
           onBack={props.onBack}
         />
       ) : null}
-      {!phase.capture && phase.page === "requests" ? (
-        <RequestsScreen
-          openRequests={props.openRequests}
-          requestProblem={props.requestProblem}
-          onDecide={props.onDecide}
-          onBack={props.onBack}
-        />
-      ) : null}
       {!phase.capture && phase.page === "profile" ? (
         <ProfileScreen
-          person={phase.person}
-          level={view.level}
           members={members}
-          nameById={nameById}
-          googleClientId={props.googleClientId}
-          linked={props.linked}
-          driveState={props.driveState}
-          driveSyncAvailable={props.driveSyncAvailable}
-          cloudSync={props.cloudSyncAvailable}
           manageFamily={manageFamily}
           familyJoin={props.familyJoin}
           renewDisabled={props.renewDisabled}
           installPrompt={props.installPrompt}
           onChoose={props.onChoose}
-          onSignOut={props.onSignOut}
-          onResetLocalDevice={props.onResetLocalDevice}
           onRenew={props.onRenew}
           onBack={props.onBack}
         />
       ) : null}
       {!phase.capture && phase.page === "about" ? (
-        <AboutScreen persisted={props.persisted} cloudSync={props.cloudSyncAvailable} onAskStorage={props.onAskStorage} onBack={props.onBack} />
+        <AboutScreen persisted={props.persisted} onAskStorage={props.onAskStorage} onBack={props.onBack} />
       ) : null}
       {!phase.capture && phase.page === "reset" ? (
         <ResetScreen
@@ -5406,9 +4277,6 @@ function Home(props: {
           resetScope={props.resetScope}
           resetWord={props.resetWord}
           cleanBackups={props.cleanBackups}
-          revokePerson={props.revokePerson}
-          driveState={props.driveState}
-          driveSyncAvailable={props.driveSyncAvailable}
           cloudSync={props.cloudSyncAvailable}
           manageFamily={manageFamily}
           backups={props.backups}
@@ -5420,8 +4288,6 @@ function Home(props: {
           onResetScope={props.onResetScope}
           onResetWord={props.onResetWord}
           onConfirmReset={props.onConfirmReset}
-          onPickRevoke={props.onPickRevoke}
-          onConfirmRevoke={props.onConfirmRevoke}
           onBack={props.onBack}
         />
       ) : null}

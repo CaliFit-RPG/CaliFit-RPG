@@ -65,7 +65,7 @@ function changedTsx(): string[] {
     return [];
   }
   try {
-    const tracked = execFileSync("git", ["diff", "--name-only", "--diff-filter=ACDMRTUXB", "origin/main", "--", "*.tsx"], {
+    const tracked = execFileSync("git", ["diff", "--name-only", "--diff-filter=ACMRTUXB", "origin/main", "--", "*.tsx"], {
       cwd: REPO,
       encoding: "utf8",
     });

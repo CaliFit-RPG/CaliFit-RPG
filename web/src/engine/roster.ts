@@ -52,7 +52,7 @@ function compareEventsChronological(left: GameEvent, right: GameEvent): number {
  * Projektion der Gruppen-Mitglieder (1 Admin + bis zu 11 Mitglieder = max. 12 aktiv).
  * Ohne explizite `MemberAdded`-Ereignisse werden bestehende Bestands-Gruppen dynamisch
  * aus den vorhandenen `personId`s in chronologischer Reihenfolge abgeleitet (erster Eintrag = Admin),
- * damit ältere Drive-Dateien auch ohne Klarnamen im Quellcode unverändert weiterlaufen.
+ * damit ältere Gruppen-Logs auch ohne Klarnamen im Quellcode unverändert weiterlaufen.
  * Bei leerem Log gilt das neutrale `DEFAULT_ROSTER`.
  */
 export function rosterOf(events: readonly GameEvent[]): readonly Member[] {

@@ -1,12 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { exchangeDriveCode, logoutDriveToken, refreshDriveToken, resetOAuthRateLimit, sealRefreshCookie } from "../src/oauth";
-import type { Env } from "../src/types";
+import { describe, expect, it } from "vitest";
 import { checkEvent } from "../src/validate";
-
-const OAUTH_ENV = {
-  GOOGLE_CLIENT_ID: "client-id-test",
-  GOOGLE_CLIENT_SECRET: "client-secret-test-32chars-minimum",
-} as unknown as Env;
 
 const BASE_EVENT = {
   id: "01ARZ3NDEKTSV4RRFFQ69G5FAV",
@@ -16,123 +9,6 @@ const BASE_EVENT = {
   localDate: "2026-12-06",
   schemaVersion: 1,
 };
-
-describe("OAuth-Proxy Hardening (P0-09)", () => {
-  beforeEach(() => {
-    resetOAuthRateLimit();
-  });
-
-  it("lehnt Anfragen ohne Origin-Header ab", async () => {
-    const req = new Request("https://califit.example/v1/oauth/exchange", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: "abc" }),
-    });
-    const res = await exchangeDriveCode(req, OAUTH_ENV);
-    expect(res.status).toBe(403);
-  });
-
-  it("lehnt fremden Origin oder Cross-Site Sec-Fetch-Site ab", async () => {
-    const crossOrigin = new Request("https://califit.example/v1/oauth/refresh", {
-      method: "POST",
-      headers: {
-        Origin: "https://evil.example",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ refreshToken: "rt" }),
-    });
-    expect((await refreshDriveToken(crossOrigin, OAUTH_ENV)).status).toBe(403);
-
-    const crossSite = new Request("https://califit.example/v1/oauth/exchange", {
-      method: "POST",
-      headers: {
-        Origin: "https://califit.example",
-        "Sec-Fetch-Site": "cross-site",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ code: "abc" }),
-    });
-    expect((await exchangeDriveCode(crossSite, OAUTH_ENV)).status).toBe(403);
-
-    const missingFetchSite = new Request("https://califit.example/v1/oauth/exchange", {
-      method: "POST",
-      headers: {
-        Origin: "https://califit.example",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ code: "abc" }),
-    });
-    expect((await exchangeDriveCode(missingFetchSite, OAUTH_ENV)).status).toBe(403);
-  });
-
-  it("lässt Rate-Limit nicht durch Eviction-Wipe zurücksetzen (P0-4)", async () => {
-    const sealed = await sealRefreshCookie(OAUTH_ENV.GOOGLE_CLIENT_SECRET!, "1//rt");
-    const mockFetch: typeof fetch = async () =>
-      new Response(JSON.stringify({ access_token: "at", expires_in: 3600, scope: "drive.file" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    const makeReq = (ip: string) =>
-      new Request("https://califit.example/v1/oauth/refresh", {
-        method: "POST",
-        headers: {
-          Origin: "https://califit.example",
-          "Sec-Fetch-Site": "same-origin",
-          "CF-Connecting-IP": ip,
-          "Content-Type": "application/json",
-          Cookie: `califit_rt=${sealed}`,
-        },
-        body: JSON.stringify({}),
-      });
-    for (let i = 0; i < 30; i += 1) {
-      expect((await refreshDriveToken(makeReq("198.51.100.9"), OAUTH_ENV, mockFetch)).status).toBe(200);
-    }
-    expect((await refreshDriveToken(makeReq("198.51.100.9"), OAUTH_ENV, mockFetch)).status).toBe(429);
-    // 100 andere IPs dürfen aktive Einträge nicht wegwischen
-    for (let i = 0; i < 100; i += 1) {
-      await refreshDriveToken(makeReq(`198.51.102.${i}`), OAUTH_ENV, mockFetch);
-    }
-    expect((await refreshDriveToken(makeReq("198.51.100.9"), OAUTH_ENV, mockFetch)).status).toBe(429);
-  });
-
-  it("erlaubt same-origin Anfragen und drosselt bei Spam (429)", async () => {
-    const sealed = await sealRefreshCookie(OAUTH_ENV.GOOGLE_CLIENT_SECRET!, "1//rt");
-    const mockFetch: typeof fetch = async () =>
-      new Response(JSON.stringify({ access_token: "at", expires_in: 3600, scope: "drive.file" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-
-    for (let i = 0; i < 30; i += 1) {
-      const req = new Request("https://califit.example/v1/oauth/refresh", {
-        method: "POST",
-        headers: {
-          Origin: "https://califit.example",
-          "Sec-Fetch-Site": "same-origin",
-          "CF-Connecting-IP": "203.0.113.10",
-          "Content-Type": "application/json",
-          Cookie: `califit_rt=${sealed}`,
-        },
-        body: JSON.stringify({}),
-      });
-      const res = await refreshDriveToken(req, OAUTH_ENV, mockFetch);
-      expect(res.status).toBe(200);
-    }
-
-    const throttled = new Request("https://califit.example/v1/oauth/refresh", {
-      method: "POST",
-      headers: {
-        Origin: "https://califit.example",
-        "Sec-Fetch-Site": "same-origin",
-        "CF-Connecting-IP": "203.0.113.10",
-        "Content-Type": "application/json",
-        Cookie: `califit_rt=${sealed}`,
-      },
-      body: JSON.stringify({}),
-    });
-    expect((await refreshDriveToken(throttled, OAUTH_ENV, mockFetch)).status).toBe(429);
-  });
-});
 
 describe("Relay-Event-Validierung (P0-05 & P0-07)", () => {
   it("setzt polynomiale Obergrenzen für IdleCollected & MissionCompleted durch und blockiert exponentielle Legacy-Fälschungen (P0-4)", () => {
@@ -989,23 +865,6 @@ describe("Relay-Event-Validierung (P0-05 & P0-07)", () => {
         payload: { targetId: "01ARZ3NDEKTSV4RRFFQ69G5FAB", amount: 18_001, unit: "s" },
       }).ok,
     ).toBe(false);
-  });
-
-  it("drosselt /v1/oauth/logout nach 30 Anfragen pro Minute (P2-07c)", async () => {
-    resetOAuthRateLimit();
-    const makeLogoutReq = () =>
-      new Request("https://califit.example/v1/oauth/logout", {
-        method: "POST",
-        headers: {
-          Origin: "https://califit.example",
-          "Sec-Fetch-Site": "same-origin",
-          "Content-Type": "application/json",
-        },
-      });
-    for (let i = 0; i < 30; i += 1) {
-      expect((await logoutDriveToken(makeLogoutReq(), OAUTH_ENV)).status).toBe(200);
-    }
-    expect((await logoutDriveToken(makeLogoutReq(), OAUTH_ENV)).status).toBe(429);
   });
 
   it("validiert CharmAwarded & CharmEquipped strikt mit IDs, Source und Jahr", () => {

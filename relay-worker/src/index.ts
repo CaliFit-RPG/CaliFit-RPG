@@ -21,21 +21,13 @@ import {
 import { bearerToken, isDailyLimit, isOverloaded, isRecord, json, parseJson, readBody, tokenInQuery } from "./http";
 import {
   isAdminSession,
-  linkIdentity,
   personAllowed,
   rememberPrimaryAdmin,
   resolveCaller,
-  revokeDeviceSessions,
-  sessionEnded,
-  signInIdentity,
-  signOutIdentity,
-  unlinkIdentity,
   type Caller,
 } from "./identity";
-import { createJoinRequest, decideJoinRequest, listJoinRequests, pollJoinRequest } from "./join-request";
 import { cloudHealthFields, cloudSyncEnabled, handleCloudRequest } from "./cloud";
 import { currentFamilyHashHex, readAdminDevice, readAdminPerson, readEpoch, readResetPerson } from "./meta";
-import { driveSyncConfigured, exchangeDriveCode, logoutDriveToken, refreshDriveToken } from "./oauth";
 import type { Env, FamilyEvent, InsertRow } from "./types";
 import { checkEvent } from "./validate";
 import { updateRequired } from "./version";
@@ -61,32 +53,12 @@ export function healthPayload(env: Env): {
   schemaVersion: number;
   minAppVersion: string;
   familyJoin: boolean;
-  googleClientId?: string;
-  driveSync?: boolean;
-  googlePickerApiKey?: string;
 } {
-  const body: {
-    schemaVersion: number;
-    minAppVersion: string;
-    familyJoin: boolean;
-    googleClientId?: string;
-    driveSync?: boolean;
-    googlePickerApiKey?: string;
-  } = {
+  return {
     schemaVersion: KNOWN_SCHEMA,
     minAppVersion: MIN_APP_VERSION,
     familyJoin: env.FAMILY_JOIN !== "off",
   };
-  if ((env.GOOGLE_LOGIN === "on" || driveSyncConfigured(env)) && typeof env.GOOGLE_CLIENT_ID === "string" && env.GOOGLE_CLIENT_ID.length > 0) {
-    body.googleClientId = env.GOOGLE_CLIENT_ID;
-  }
-  if (driveSyncConfigured(env)) {
-    body.driveSync = true;
-  }
-  if (driveSyncConfigured(env) && typeof env.GOOGLE_PICKER_API_KEY === "string" && env.GOOGLE_PICKER_API_KEY.length > 0) {
-    body.googlePickerApiKey = env.GOOGLE_PICKER_API_KEY;
-  }
-  return body;
 }
 
 export async function handleRequest(request: Request, env: Env): Promise<Response> {
@@ -105,33 +77,8 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   if (url.pathname.startsWith("/v1/cloud/")) {
     return handleCloudRequest(request, env, url);
   }
-  if (request.method === "POST" && url.pathname === "/v1/oauth/exchange") {
-    return exchangeDriveCode(request, env);
-  }
-  if (request.method === "POST" && url.pathname === "/v1/oauth/refresh") {
-    return refreshDriveToken(request, env);
-  }
-  if (request.method === "POST" && url.pathname === "/v1/oauth/logout") {
-    return logoutDriveToken(request, env);
-  }
   if (!env.DB) {
     return json({ code: "not_found" }, 404);
-  }
-  if (googleRoute(url.pathname) && env.GOOGLE_LOGIN !== "on") {
-    return json({ code: "not_found" }, 404);
-  }
-  if (env.GOOGLE_LOGIN === "on" && request.method === "POST" && url.pathname === "/v1/identity/signin") {
-    return withEpoch(env, await signInIdentity(request, env));
-  }
-  if (env.GOOGLE_LOGIN === "on" && request.method === "POST" && url.pathname === "/v1/identity/request") {
-    return withEpoch(env, await createJoinRequest(request, env));
-  }
-  if (env.GOOGLE_LOGIN === "on" && request.method === "GET" && url.pathname.startsWith("/v1/identity/request/")) {
-    const id = url.pathname.slice("/v1/identity/request/".length);
-    if (id.length === 0 || id.includes("/")) {
-      return json({ code: "not_found" }, 404);
-    }
-    return withEpoch(env, await pollJoinRequest(request, url, env, id));
   }
   const token = bearerToken(request);
   if (!token) {
@@ -140,16 +87,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   const adminOk = await secretMatches(env.ADMIN_TOKEN ?? "", token);
   if (url.pathname.startsWith("/v1/admin/")) {
     const primaryAdmin = adminOk || (await isAdminSession(env, await resolveCaller(env, token)));
-    if (request.method === "POST" && url.pathname === "/v1/admin/identity/unlink") {
-      return primaryAdmin ? unlinkIdentity(request, env) : json({ code: "unauthorized" }, 401);
-    }
-    if (request.method === "GET" && url.pathname === "/v1/admin/requests") {
-      return primaryAdmin ? listJoinRequests(env) : json({ code: "unauthorized" }, 401);
-    }
-    if (request.method === "POST" && url.pathname === "/v1/admin/requests/decide") {
-      return primaryAdmin ? decideJoinRequest(request, env) : json({ code: "unauthorized" }, 401);
-    }
-    if (request.method === "POST" && (url.pathname === "/v1/admin/reset" || url.pathname === "/v1/admin/sessions/revoke")) {
+    if (request.method === "POST" && url.pathname === "/v1/admin/reset") {
       return primaryAdmin ? admin(request, env, url.pathname) : json({ code: "unauthorized" }, 401);
     }
     if (!adminOk) {
@@ -158,15 +96,6 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return admin(request, env, url.pathname);
   }
   const caller = await resolveCaller(env, token);
-  if (env.GOOGLE_LOGIN === "on" && request.method === "POST" && url.pathname === "/v1/identity/signout") {
-    if (caller?.kind !== "session") {
-      return json({ code: "unauthorized" }, 401);
-    }
-    return withEpoch(env, await signOutIdentity(env, token));
-  }
-  if (request.method === "POST" && url.pathname === "/v1/identity/link" && (caller !== null || adminOk)) {
-    return withEpoch(env, await linkIdentity(request, env, caller, adminOk));
-  }
   if (request.method === "POST" && url.pathname === "/v1/join" && (caller !== null || adminOk)) {
     if (caller?.kind === "family" && env.FAMILY_JOIN === "off" && !adminOk) {
       return json({ code: "not_found" }, 404);
@@ -174,9 +103,6 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return withEpoch(env, await join(request, env, caller ?? { kind: "family" }, adminOk));
   }
   if (!caller) {
-    if (await sessionEnded(env, token)) {
-      return withEpoch(env, json({ code: "session_ended" }, 401));
-    }
     return json({ code: "unauthorized" }, 401);
   }
   if (request.method === "POST" && url.pathname === "/v1/events") {
@@ -189,19 +115,6 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return withEpoch(env, await putProfile(request, env, caller));
   }
   return withEpoch(env, json({ code: "not_found" }, 404));
-}
-
-function googleRoute(pathname: string): boolean {
-  return (
-    pathname === "/v1/identity/link" ||
-    pathname === "/v1/identity/signin" ||
-    pathname === "/v1/identity/signout" ||
-    pathname === "/v1/identity/request" ||
-    pathname.startsWith("/v1/identity/request/") ||
-    pathname === "/v1/admin/identity/unlink" ||
-    pathname === "/v1/admin/requests" ||
-    pathname === "/v1/admin/requests/decide"
-  );
 }
 
 async function admin(request: Request, env: Env, path: string): Promise<Response> {
@@ -223,9 +136,6 @@ async function admin(request: Request, env: Env, path: string): Promise<Response
   if (path === "/v1/admin/reset") {
     return resetData(request, env);
   }
-  if (path === "/v1/admin/sessions/revoke") {
-    return revokeSessions(request, env);
-  }
   return json({ code: "not_found" }, 404);
 }
 
@@ -245,12 +155,6 @@ async function join(request: Request, env: Env, caller: Caller, asAdmin: boolean
   }
   if (caller.kind === "session" && caller.personId !== personId) {
     return json({ code: "forbidden" }, 403);
-  }
-  if (caller.kind === "family" && !asAdmin && env.GOOGLE_LOGIN === "on") {
-    const adminPerson = await readAdminPerson(env.DB);
-    if (personId === adminPerson) {
-      return json({ code: "forbidden" }, 403);
-    }
   }
   const existing = await env.DB.prepare("SELECT person_id, revoked FROM devices WHERE device_id = ?")
     .bind(deviceId)
@@ -605,10 +509,7 @@ async function revokeDevice(request: Request, env: Env): Promise<Response> {
   if (!existing) {
     return json({ code: "not_found" }, 404);
   }
-  await env.DB.batch([
-    env.DB.prepare("UPDATE devices SET revoked = 1 WHERE device_id = ?").bind(deviceId),
-    revokeDeviceSessions(env, deviceId),
-  ]);
+  await env.DB.prepare("UPDATE devices SET revoked = 1 WHERE device_id = ?").bind(deviceId).run();
   return json({ deviceId, revoked: true }, 200);
 }
 
@@ -636,21 +537,6 @@ async function rotate(request: Request, env: Env): Promise<Response> {
     .bind(FAMILY_HASH_KEY, nextHex)
     .run();
   return json({ changed: true }, 200);
-}
-
-async function revokeSessions(request: Request, env: Env): Promise<Response> {
-  const body = await objectBody(request);
-  if (body instanceof Response) {
-    return body;
-  }
-  const personId = body.personId;
-  if (typeof personId !== "string" || !isPerson(personId) || Object.keys(body).length !== 1) {
-    return json({ code: "invalid_event" }, 400);
-  }
-  await env.DB.prepare("UPDATE sessions SET revoked = 1 WHERE person_id = ? AND family_id = ?")
-    .bind(personId, FAMILY_ROW_ID)
-    .run();
-  return json({ personId, revoked: true }, 200);
 }
 
 async function resetData(request: Request, env: Env): Promise<Response> {

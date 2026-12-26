@@ -1,14 +1,12 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
-import { canonicalEventJson, newUlid, projectPerson, today, type GameEvent } from "../src/engine";
+import { newUlid, projectPerson, today, type GameEvent } from "../src/engine";
 import { fightStepLoadout, wallLoadout } from "../src/game/fight-skills";
 import { mulberry32, startFight } from "../src/game/fight";
 import { boostHero, heroDps, heroStats } from "../src/game/hero";
 import { SKILL_FACTS } from "../src/game/skill-facts";
 import { DEFAULT_LOADOUT, skillPowerMult, totalMagicFindBonus } from "../src/game/skills";
 import { bonusFromGear, buyChestLoot, idleLootFor, inventory, missionLoot } from "../src/game/worn";
-import { openFamilyStore } from "../src/store";
-import { createOrConnectDriveGroup } from "../src/sync/google-drive";
 import { recomputeIdleBooking } from "../src/ui/app-helpers";
 import { compareArrow } from "../src/ui/gear-screen-model";
 import { exerciseEvent, itemEvent, missionEvent, skillLoadoutEvent, skillUnlockEvent, skillUpgradeEvent, welcomeEvent } from "../src/ui/journal";
@@ -184,38 +182,5 @@ describe("Audit-Regressionen 0.31.0 (P0, P1, P2)", () => {
     // Rate bei DEX=120 bleibt exakt 0.96 + 0.0085*120 + 0.35*120/175, bei DEX=300 gedämpft (< linear)
     expect(view120.rate).toBeCloseTo(0.96 + 0.0085 * 120 + (0.35 * 120) / 175, 6);
     expect(view300.rate).toBeLessThan(0.96 + 0.0085 * 300 + (0.35 * 300) / 355);
-  });
-
-  it("[P1-04] createOrConnectDriveGroup behält lokale Events & Backups bei fehlgeschlagener Drive-Verbindung", async () => {
-    const store = openFamilyStore({
-      name: `califit-p104-${Date.now()}-${Math.random()}`,
-      lock: async (_name, task) => task(),
-    });
-    const t = Date.UTC(2026, 11, 2, 12, 0, 0);
-    const localEv = exerciseEvent({ personId: "Held1", deviceId: DEV, exercise: "PUSHUP", amount: 15, localDate: today({ now: () => t }), nowMs: t });
-    await store.append(localEv);
-    await store.createBackup?.("manual", t + 100);
-    await store.putToken("drive_access_token", "fake-access-token");
-    await store.writeMeta([["drive_token_expires", String(Date.now() + 3600_000)]]);
-
-    // Jeder Drive-Netzaufruf schlägt fehl -> Lokaldaten & Backups dürfen NICHT gelöscht werden
-    const failingFetch: typeof fetch = () => Promise.resolve(new Response("server_error", { status: 500 }));
-    await expect(
-      createOrConnectDriveGroup(store, {
-        clientId: "test-client",
-        purgeUnlinkedLocal: true,
-        fetchImpl: failingFetch,
-      }),
-    ).rejects.toThrow();
-
-    const snap = await store.load();
-    expect(snap.events.map((e) => e.id)).toContain(localEv.id);
-    expect(snap.events).toHaveLength(1);
-    const saved = snap.events[0];
-    if (saved !== undefined) {
-      expect(canonicalEventJson(saved)).toBe(canonicalEventJson(localEv));
-    }
-    expect((await store.listBackups?.())?.length ?? 0).toBe(1);
-    store.close();
   });
 });

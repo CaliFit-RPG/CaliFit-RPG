@@ -3,7 +3,6 @@ import { isObject, longField, type JsonValue } from "./json";
 export const SYNC_BACKOFF_START_MS = 10_000;
 export const SYNC_BACKOFF_CAP_MS = 600_000;
 export const SYNC_PERIOD_MS = 1_800_000;
-export const DRIVE_SYNC_PERIOD_MS = 15_000;
 export const CLOUD_SYNC_PERIOD_MS = 30_000;
 export const UTC_DAY_MS = 86_400_000;
 

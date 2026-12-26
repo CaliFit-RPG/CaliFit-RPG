@@ -10,12 +10,8 @@ import {
   settleGear,
   skillBonusFromWorn,
 } from "../src/game/worn";
-import { loadHealthFlags } from "../src/google-login";
+import { loadHealthFlags } from "../src/sync/health";
 import {
-  META_DRIVE_FILE_ID,
-  META_DRIVE_FILE_NAME,
-  META_DRIVE_FOLDER_ID,
-  META_DRIVE_FOLDER_NAME,
   META_DRIVE_RESETS,
   META_PIN_HASH,
   META_RESET_NOTICE,
@@ -23,9 +19,6 @@ import {
   META_SYNC_MODE,
   META_SYNC_RESULT,
   SCHEMA_VERSION,
-  TOKEN_DRIVE_ACCESS,
-  TOKEN_DRIVE_EXPIRES,
-  TOKEN_DRIVE_REFRESH,
   TOKEN_FAMILY,
   deleteLocalDatabase,
   openDatabase,
@@ -35,7 +28,7 @@ import {
   runReadonlyTx,
 } from "../src/store";
 import { WRITE_LOCK, createMutex } from "../src/store/lock";
-import { driveStateFromMetaAndTokens, readDriveState, readLocalResetState } from "../src/sync/google-drive";
+import { readLocalResetState } from "../src/sync/group-reset";
 import { advancedPersons, applyResetToState, EMPTY_RESET_STATE, serializeResetState } from "../src/sync/reset-state";
 import { formatBootFailure } from "../src/ui/app-types";
 import { exerciseEvent, itemEvent, itemUnequipEvent, missionEvent } from "../src/ui/journal";
@@ -145,29 +138,14 @@ describe("0.30.2 Equip-, Beute-Dezimal- & Boot-Härtung", () => {
     store.close();
   });
 
-  it("readDriveState & readLocalResetState nutzen gebündelten readMetaAndTokens-Zugriff korrekt", async () => {
+  it("readLocalResetState nutzt gebündelten readMetaAndTokens-Zugriff korrekt", async () => {
     const store = openFamilyStore({ name: uniqueName(), lock: createMutex() });
     const resetState = applyResetToState(EMPTY_RESET_STATE, "Held1", Date.parse("2026-12-01T00:00:00.000Z"));
-    await store.putToken(TOKEN_DRIVE_REFRESH, "refresh-1");
-    await store.putToken(TOKEN_DRIVE_ACCESS, "access-1");
-    await store.putToken(TOKEN_DRIVE_EXPIRES, String(Date.now() + 60_000));
     await store.writeMeta([
-      [META_SYNC_MODE, "drive"],
-      [META_DRIVE_FOLDER_ID, "folder-123"],
-      [META_DRIVE_FOLDER_NAME, "CaliFit"],
-      [META_DRIVE_FILE_ID, "file-456"],
-      [META_DRIVE_FILE_NAME, "califit-gruppe.jsonl"],
+      [META_SYNC_MODE, "cloud"],
       [META_DRIVE_RESETS, serializeResetState(resetState)],
     ]);
 
-    const drive = await readDriveState(store);
-    expect(drive).toEqual({
-      connected: true,
-      folderId: "folder-123",
-      folderName: "CaliFit",
-      fileId: "file-456",
-      fileName: "califit-gruppe.jsonl",
-    });
     const resets = await readLocalResetState(store);
     expect(resets.persons.Held1).toBe(Date.parse("2026-12-01T00:00:00.000Z"));
     store.close();
@@ -392,11 +370,8 @@ describe("0.30.2 Equip-, Beute-Dezimal- & Boot-Härtung", () => {
         tx.objectStore("meta").put("Reset erledigt", META_RESET_NOTICE);
         tx.objectStore("meta").put(t0, META_SYNC_AT);
         tx.objectStore("meta").put("synchron", META_SYNC_RESULT);
-        tx.objectStore("meta").put("drive", META_SYNC_MODE);
-        tx.objectStore("meta").put("folder-1", META_DRIVE_FOLDER_ID);
-        tx.objectStore("meta").put("file-1", META_DRIVE_FILE_ID);
+        tx.objectStore("meta").put("cloud", META_SYNC_MODE);
         tx.objectStore("tokens").put("fam-tok", TOKEN_FAMILY);
-        tx.objectStore("tokens").put("ref-tok", TOKEN_DRIVE_REFRESH);
         tx.objectStore("pending_unknown").put({
           id: pendingPushup.id,
           body: canonicalEventJson(pendingPushup),
@@ -429,11 +404,6 @@ describe("0.30.2 Equip-, Beute-Dezimal- & Boot-Härtung", () => {
     expect(bundle.pinHash).toBe("hash-pin-1");
     expect(bundle.resetNotice).toBe("Reset erledigt");
     expect(bundle.syncResult).toBe("synchron");
-    expect(driveStateFromMetaAndTokens(bundle.driveMeta, bundle.driveTokens)).toMatchObject({
-      connected: true,
-      folderId: "folder-1",
-      fileId: "file-1",
-    });
     lockedStore.releaseDb?.();
     const afterRelease = await lockedStore.loadBoot!();
     expect(afterRelease.snapshot.personId).toBe("Held3");

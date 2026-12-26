@@ -5,12 +5,12 @@ import { EVENT_TYPES } from "./protocol";
 export { decodeUlidTime };
 
 /**
- * Monotoner Reset- & Wiederherstellungs-Zustand (CRDT Join-Semilattice) für Google-Drive-Sync.
+ * Monotoner Reset- & Wiederherstellungs-Zustand (CRDT Join-Semilattice) für den Familien-Sync.
  *
  * Warum kein einzelnes `(epoch, scope)`-Paar?
  * Ein einzelnes Paar verliert frühere Resets, sobald später eine andere Person zurückgesetzt wird:
  * z. B. Reset(Alle, T1) gefolgt von Reset(Held2, T2) überschrieb den Schutz für Held3:
- * ein Offline-Gerät konnte danach Held3s alte Vor-T1-Events als Zombies zurück in Drive schreiben!
+ * ein Offline-Gerät konnte danach Held3s alte Vor-T1-Events als Zombies zurückschreiben!
  *
  * Mit `ResetState` gilt innerhalb einer Generation `gen` für jedes Mitglied dauerhaft:
  *   cutoff(person) = max(all, persons[person] ?? 0)

@@ -19,7 +19,7 @@ import {
   serializeResetState,
   type ResetState,
 } from "../src/sync/reset-state";
-import { formatResetHeader, parseResetHeader } from "../src/sync/google-drive";
+import { formatResetHeader, parseResetHeader } from "../src/sync/group-reset";
 
 describe("ResetState CRDT-Ledger", () => {
   it("erfüllt Kommutativität, Assoziativität und Idempotenz bei mergeResetStates", () => {

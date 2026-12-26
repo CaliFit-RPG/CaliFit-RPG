@@ -1,10 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { Portrait } from "../bilderbuch/figure";
 import type { PersonId } from "../engine";
-import { DISCARD_TITLE, SIGN_IN_AGAIN } from "../google-login";
-import { STATUS_SIGN_IN } from "../sync/status";
 import { BAND_ITEMS, BandIcon } from "./band-icon";
-import { GoogleButton } from "./google-button";
 import { WoodBand } from "./stil/wood-band";
 import type { BandId, Destination, InstallPrompt } from "./app-types";
 
@@ -37,11 +34,13 @@ export function Band({
             aria-label={
               item.id === "skills" && nudge
                 ? "Fähigkeiten, etwas zu tun"
-                : item.id === "gear" && gearBadge > 0
-                  ? `Ausrüstung, ${gearBadge} neu`
-                  : item.id === "capture" && goalBadge > 0
-                    ? `Erfassen, ${goalBadge} Ziel bereit`
-                    : item.label
+                : item.id === "character" && points > 0
+                  ? `Charakter, ${points} ${points === 1 ? "Punkt" : "Punkte"} offen`
+                  : item.id === "gear" && gearBadge > 0
+                    ? `Ausrüstung, ${gearBadge} neu`
+                    : item.id === "capture" && goalBadge > 0
+                      ? `Erfassen, ${goalBadge} ${goalBadge === 1 ? "Ziel" : "Ziele"} bereit`
+                      : item.label
             }
             aria-current={current === item.id ? "page" : undefined}
             class={current === item.id ? "on" : undefined}
@@ -61,36 +60,6 @@ export function Band({
       </nav>
       <WoodBand />
     </div>
-  );
-}
-
-export function SignInAgain(props: {
-  clientId: string;
-  onCredential: (credential: string) => void;
-  onUnavailable: () => void;
-}) {
-  return (
-    <div class="notice" data-testid="signin-again">
-      <p data-testid="signin-status">{STATUS_SIGN_IN}</p>
-      <p data-testid="signin-again-label">{SIGN_IN_AGAIN}</p>
-      <GoogleButton clientId={props.clientId} autoSelect onCredential={props.onCredential} onUnavailable={props.onUnavailable} />
-    </div>
-  );
-}
-
-export function DiscardCard(props: { copied: boolean; onSave: () => void; onYes: () => void; onNo: () => void }) {
-  return (
-    <ScreenCard title={DISCARD_TITLE}>
-      <button type="button" class="wood-btn" data-testid="discard-save" onClick={props.onSave}>
-        {props.copied ? "Kopiert" : "Einträge sichern"}
-      </button>
-      <button type="button" class="wood-btn" data-testid="discard-yes" onClick={props.onYes}>
-        Ja
-      </button>
-      <button type="button" class="wood-btn" data-testid="discard-no" onClick={props.onNo}>
-        Nein
-      </button>
-    </ScreenCard>
   );
 }
 

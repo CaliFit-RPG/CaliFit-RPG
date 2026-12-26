@@ -13,11 +13,7 @@ database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [vars]
-# Öffentliche Client-Kennung. Der Tech Lead ersetzt den Platzhalter.
-GOOGLE_CLIENT_ID = "__SET_BY_TL__"
-# "on" schaltet die Google-Pfade frei. Bis dahin antworten sie 404.
-GOOGLE_LOGIN = "off"
-# "off" schaltet POST /v1/join mit Familien-Token ab. Der Admin-Join bleibt.
+# Lokale Vitest-Vertragstests (wrangler.jsonc, staging, prod und live setzen CLOUD_SYNC = "on").
 FAMILY_JOIN = "on"
 
 [assets]

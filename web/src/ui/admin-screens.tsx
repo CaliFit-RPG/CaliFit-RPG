@@ -1,140 +1,30 @@
 import { useState } from "preact/hooks";
-import { Portrait } from "../bilderbuch/figure";
 import type { Member, PersonId } from "../engine";
-import { LINKED_LABEL } from "../google-login";
 import type { BackupSummary } from "../store";
-import { GROUP_FILE_NAME, type DriveConnectionState } from "../sync/google-drive";
 import { BackButton, InstallHint, PersonButton, ScreenCard } from "./app-chrome";
 import { backupReasonLabel, formatBackupTime } from "./app-helpers";
 import type { InstallPrompt } from "./app-types";
-import { acceptSentence, formatRequestTime, type OpenRequest } from "./join-request";
 import { OrangeButton } from "./stil/orange-button";
 import { unsentPhrase } from "./sync-warn";
 import { APP_VERSION } from "./theme";
 
-export function RequestsScreen(props: {
-  openRequests: readonly OpenRequest[];
-  requestProblem: string | null;
-  onDecide: (id: string, decision: "approve" | "decline") => void;
-  onBack: () => void;
-}) {
-  return (
-    <ScreenCard title="Anfragen" testId="screen-requests">
-      {props.requestProblem ? (
-        <p class="problem pill-line" data-testid="request-problem" role="status" aria-live="polite">
-          {props.requestProblem}
-        </p>
-      ) : null}
-      {props.openRequests.map((row) => (
-        <article key={row.id} class="request-row" data-testid={`open-request-${row.id}`}>
-          <Portrait person={row.personId} level={1} frame="who" />
-          <div>
-            <p class="board-line">{row.personId}</p>
-            {row.displayHint.length > 0 ? <p>{row.displayHint}</p> : null}
-            <p data-testid={`request-time-${row.id}`}>{formatRequestTime(row.createdAt)}</p>
-            <p data-testid={`request-sentence-${row.id}`}>{acceptSentence(row.displayHint, row.personId)}</p>
-          </div>
-          <div class="request-actions">
-            <button type="button" class="wood-btn" data-testid={`request-approve-${row.id}`} onClick={() => props.onDecide(row.id, "approve")}>
-              Annehmen
-            </button>
-            <button type="button" class="wood-btn" data-testid={`request-decline-${row.id}`} onClick={() => props.onDecide(row.id, "decline")}>
-              Ablehnen
-            </button>
-          </div>
-        </article>
-      ))}
-      <BackButton onBack={props.onBack} />
-    </ScreenCard>
-  );
-}
-
 export function ProfileScreen(props: {
-  person: PersonId;
-  level: number;
   members: readonly Member[];
-  nameById: Readonly<Record<PersonId, string>>;
-  googleClientId: string | null;
-  linked: boolean;
-  driveState: DriveConnectionState;
-  driveSyncAvailable: boolean;
-  cloudSync?: boolean;
   manageFamily: boolean;
   familyJoin: boolean;
   renewDisabled: boolean;
   installPrompt: InstallPrompt | null;
   onChoose: (person: PersonId) => void;
-  onSignOut: () => void;
-  onResetLocalDevice: () => void;
   onRenew: () => void;
   onBack: () => void;
 }) {
-  const [confirmDeviceOut, setConfirmDeviceOut] = useState(false);
-
   return (
     <ScreenCard title="Account">
-      {props.googleClientId && props.linked && !props.driveState.connected ? (
-        <div class="account-card" data-testid="account-card">
-          <Portrait person={props.person} level={props.level} frame="who" />
-          <strong>{props.nameById[props.person] ?? props.person}</strong>
-          <p class="account-status" data-testid="google-linked">
-            {LINKED_LABEL}
-          </p>
-          <button type="button" class="wood-btn" data-testid="profile-signout" onClick={props.onSignOut}>
-            Abmelden
-          </button>
-        </div>
-      ) : (
-        <>
-          {props.linked ? <p data-testid="google-linked">{LINKED_LABEL}</p> : null}
-          <div class="people">
-            {props.members.map((member) => (
-              <PersonButton key={member.id} person={member.id} label={member.name} onClick={() => props.onChoose(member.id)} />
-            ))}
-          </div>
-          {!props.cloudSync && (props.driveState.connected || props.driveSyncAvailable) ? (
-            <div class="device-signout" data-testid="device-signout-box">
-              {confirmDeviceOut ? (
-                <>
-                  <p class="privacy-text">
-                    Gerät lokal abmelden? Deine Daten in Google Drive bleiben erhalten.
-                  </p>
-                  <div class="drive-btn-row">
-                    <button
-                      type="button"
-                      class="wood-btn member-mini menu-danger"
-                      data-testid="device-signout-confirm"
-                      onClick={() => {
-                        setConfirmDeviceOut(false);
-                        props.onResetLocalDevice();
-                      }}
-                    >
-                      Abmelden ✓
-                    </button>
-                    <button
-                      type="button"
-                      class="wood-btn member-mini"
-                      data-testid="device-signout-cancel"
-                      onClick={() => setConfirmDeviceOut(false)}
-                    >
-                      Abbrechen
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  class="wood-btn member-mini"
-                  data-testid="device-signout-ask"
-                  onClick={() => setConfirmDeviceOut(true)}
-                >
-                  Gerät lokal abmelden
-                </button>
-              )}
-            </div>
-          ) : null}
-        </>
-      )}
+      <div class="people">
+        {props.members.map((member) => (
+          <PersonButton key={member.id} person={member.id} label={member.name} onClick={() => props.onChoose(member.id)} />
+        ))}
+      </div>
       {props.manageFamily && props.familyJoin ? (
         <button type="button" class="wood-btn" data-testid="renew-code" disabled={props.renewDisabled} onClick={props.onRenew}>
           Familien-Code erneuern
@@ -146,7 +36,7 @@ export function ProfileScreen(props: {
   );
 }
 
-export function AboutScreen(props: { persisted: boolean; cloudSync?: boolean; onAskStorage: () => void; onBack: () => void }) {
+export function AboutScreen(props: { persisted: boolean; onAskStorage: () => void; onBack: () => void }) {
   return (
     <ScreenCard title="Über CaliFit RPG">
       <p>CaliFit RPG {APP_VERSION}</p>
@@ -159,14 +49,8 @@ export function AboutScreen(props: { persisted: boolean; cloudSync?: boolean; on
       <div class="privacy-box" data-testid="about-privacy">
         <p class="members-section-label">Datenschutz</p>
         <p class="privacy-text">
-          {props.cloudSync
-            ? "Deine Daten gehören dir. CaliFit RPG speichert Fortschritte lokal auf diesem Gerät und ausschließlich in deiner eigenen Cloudflare-Datenbank (D1). Kein Tracking, keine Werbung, keine Weitergabe."
-            : (
-              <>
-                Deine Daten gehören dir. CaliFit RPG speichert Fortschritte lokal auf diesem Gerät und ausschließlich in deinem
-                eigenen Google Drive (<code>{GROUP_FILE_NAME}</code>). Keine App-Datenbank, kein Tracking, keine Werbung.
-              </>
-            )}
+          Deine Daten gehören dir. CaliFit RPG speichert Fortschritte lokal auf diesem Gerät und ausschließlich in deiner
+          eigenen Cloudflare-Datenbank (D1). Kein Tracking, keine Werbung, keine Weitergabe.
         </p>
       </div>
       <BackButton onBack={props.onBack} />
@@ -181,11 +65,8 @@ export function ResetScreen(props: {
   resetScope: string | null;
   resetWord: string;
   cleanBackups?: boolean;
-  revokePerson: PersonId | null;
-  driveState: DriveConnectionState;
-  driveSyncAvailable: boolean;
-  cloudSync?: boolean;
   manageFamily: boolean;
+  cloudSync?: boolean;
   backups?: readonly BackupSummary[];
   backupBusy?: boolean;
   backupNotice?: string | null;
@@ -195,8 +76,6 @@ export function ResetScreen(props: {
   onResetScope: (scope: string) => void;
   onResetWord: (value: string) => void;
   onConfirmReset: () => void;
-  onPickRevoke: (person: PersonId) => void;
-  onConfirmRevoke: () => void;
   onBack: () => void;
 }) {
   const [confirmBackupId, setConfirmBackupId] = useState<string | null>(null);
@@ -246,8 +125,8 @@ export function ResetScreen(props: {
                     <span class="backup-time">{formatBackupTime(b.createdAtMs)}</span>
                     <span class="backup-sub">
                       <span>{sizeText}</span>
-                      <span class={b.source === "drive" || b.source === "cloud" ? "backup-badge is-cloud" : "backup-badge"}>
-                        {b.source === "drive" || b.source === "cloud" ? "Cloud" : backupReasonLabel(b.reason)}
+                      <span class={b.source === "cloud" || b.source === "drive" ? "backup-badge is-cloud" : "backup-badge"}>
+                        {b.source === "cloud" || b.source === "drive" ? "Cloud" : backupReasonLabel(b.reason)}
                       </span>
                     </span>
                   </div>
@@ -298,13 +177,11 @@ export function ResetScreen(props: {
         <p class="members-section-label">Fortschritt zurücksetzen</p>
       </div>
       <p class="privacy-text">
-        {props.cloudSync
-          ? "XP, Level, Missionen, Gold und Ausrüstung werden auf 0 gesetzt. Gruppe, Namen und Familienspeicher bleiben erhalten."
-          : "XP, Level, Missionen, Gold und Ausrüstung werden auf 0 gesetzt. Gruppe, Namen und Google Drive bleiben erhalten."}
+        XP, Level, Missionen, Gold und Ausrüstung werden auf 0 gesetzt. Gruppe, Namen und Familienspeicher bleiben erhalten.
       </p>
       {props.unsentCount > 0 ? (
         <p class="problem" data-testid="reset-unsent">
-          Achtung: {unsentPhrase(props.unsentCount)}. Sie gehen verloren.
+          Achtung: {unsentPhrase(props.unsentCount)}. {props.unsentCount === 1 ? "Dieser geht verloren." : "Diese gehen verloren."}
         </p>
       ) : null}
       <div class="people">
@@ -355,28 +232,6 @@ export function ResetScreen(props: {
         disabled={props.resetScope === null || props.resetWord.trim() !== "ZURÜCKSETZEN"}
         onClick={props.onConfirmReset}
       />
-      {!props.driveState.connected && !props.driveSyncAvailable && !props.cloudSync && props.manageFamily ? (
-        <div data-testid="revoke-sessions">
-          <p>Anmeldungen beenden lässt den Stand stehen. Die Person meldet sich neu an.</p>
-          {props.allMembers.map((member) => (
-            <button
-              key={`revoke-${member.id}`}
-              type="button"
-              class={props.revokePerson === member.id ? "wood-btn on" : "wood-btn"}
-              data-testid={`revoke-${member.id}`}
-              onClick={() => props.onPickRevoke(member.id)}
-            >
-              Anmeldungen von {member.name} beenden
-            </button>
-          ))}
-          {props.revokePerson !== null ? (
-            <>
-              <p data-testid="revoke-ask">Anmeldungen von {props.nameById[props.revokePerson] ?? props.revokePerson} beenden? Der Stand bleibt.</p>
-              <OrangeButton label="Ja, Anmeldungen beenden" testId="revoke-confirm" onClick={props.onConfirmRevoke} />
-            </>
-          ) : null}
-        </div>
-      ) : null}
       <BackButton onBack={props.onBack} />
     </ScreenCard>
   );

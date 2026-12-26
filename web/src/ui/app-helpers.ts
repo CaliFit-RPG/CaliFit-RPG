@@ -33,8 +33,7 @@ export function isProtectedDestination(destination: Destination): boolean {
     destination === "profile" ||
     destination === "sync" ||
     destination === "reset" ||
-    destination === "export" ||
-    destination === "requests"
+    destination === "export"
   );
 }
 

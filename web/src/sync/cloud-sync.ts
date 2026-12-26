@@ -15,7 +15,7 @@ import {
   type FamilyStore,
 } from "../store";
 import { canonicalEventJson, parseStrictEventJson, type GameEvent } from "../engine";
-import { parseResetHeader, readLocalResetState, type SettleBeforeResetFn } from "./google-drive";
+import { parseResetHeader, readLocalResetState, type SettleBeforeResetFn } from "./group-reset";
 import {
   EMPTY_RESET_STATE,
   advancedPersons,
@@ -322,7 +322,7 @@ export async function syncCloudFamily(
 
   // Wenn das Gerät zum allerersten Mal auf Cloud-Sync geht (sinceSeq === 0),
   // laden wir alle lokal vorhandenen Events verlustfrei mit hoch (idempotent per ULID),
-  // außer beim expliziten Beitritt eines Alt-Drive-Geräts (`onlyOutbound`).
+  // außer beim expliziten Beitritt eines bestehenden Geräts (`onlyOutbound`).
   const outboundRaw =
     sinceSeq === 0 && !options.onlyOutbound && store.allSyncBodies
       ? [...new Set([...(await store.allSyncBodies()), ...(await store.outboundBodies())])]
@@ -513,7 +513,7 @@ export async function resetCloudGroup(
         const accepted = new Set(Array.isArray(settleData.acceptedIds) ? settleData.acceptedIds : []);
         for (const line of chunk) {
           const parsed = parseStrictEventJson(line);
-          if (parsed && (accepted.size === 0 || accepted.has(parsed.id))) {
+          if (parsed && accepted.has(parsed.id)) {
             confirmedLines.push(line);
           } else {
             pendingLines.push(line);
@@ -539,8 +539,14 @@ export async function resetCloudGroup(
       ],
     });
   }
-  if (confirmedLines.length > 0 && store.putRemoteBodies) {
-    await store.putRemoteBodies(confirmedLines);
+  if (confirmedLines.length > 0) {
+    if (store.putRemoteBodies) {
+      await store.putRemoteBodies(confirmedLines);
+    } else {
+      for (const line of confirmedLines) {
+        await store.putRemote(line);
+      }
+    }
   }
   for (const line of pendingLines) {
     const parsed = parseStrictEventJson(line);
@@ -628,7 +634,15 @@ export async function restoreCloudBackupSnapshot(
 ): Promise<boolean> {
   const fetchImpl = withTimeoutFetch(options.fetchImpl ?? fetch);
   const nowMs = options.nowMs ?? Date.now();
-  await syncCloudBackup(store, { fetchImpl: options.fetchImpl, nowMs: Math.max(1, nowMs - 1), force: true, reason: "pre-restore" }).catch(() => false);
+  const preBackupOk = await syncCloudBackup(store, {
+    fetchImpl: options.fetchImpl,
+    nowMs: Math.max(1, nowMs - 1),
+    force: true,
+    reason: "pre-restore",
+  });
+  if (!preBackupOk) {
+    throw new Error("cloud_restore_prebackup_failed");
+  }
   const { resetState: backupResets, lines } = parseJsonlForImport(jsonl);
   const currentResets = await readLocalResetState(store);
   const backupMaxMs = maxAffectedEventMs(lines, "all");

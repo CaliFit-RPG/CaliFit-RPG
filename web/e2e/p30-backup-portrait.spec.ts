@@ -120,7 +120,7 @@ for (const vp of PORTRAITS) {
   });
 }
 
-test("Zwingendes Account-Sync-Gate blockiert rein lokalen Modus bei driveSync=true trotz lokaler Alt-Daten", async ({ page }) => {
+test("Zwingendes Cloud-Sync-Gate blockiert rein lokalen Modus bei cloudSync=true trotz lokaler Alt-Daten", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   // Zuerst lokalen Stand anlegen (simuliert alten lokalen Cache auf Handy/Browser)
   await page.goto("/");
@@ -128,23 +128,23 @@ test("Zwingendes Account-Sync-Gate blockiert rein lokalen Modus bei driveSync=tr
   await page.getByTestId("hero-done").click();
   await expect(page.getByRole("region", { name: "Charakter" })).toBeVisible({ timeout: 10_000 });
 
-  // Sobald Live-Flags (driveSync: true) aktiv sind und keine gültige Drive-Sitzung vorliegt,
-  // darf der lokale Stand NICHT mehr geöffnet werden, sondern muss das Sync-Gate zeigen!
+  // Sobald cloudSync aktiv ist und keine gültige Cloud-Sitzung vorliegt,
+  // darf der lokale Stand NICHT mehr geöffnet werden, sondern muss das Anmelde-Gate zeigen!
   await page.route("**/v1/health", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        ok: true,
+        schemaVersion: 1,
+        minAppVersion: "0.8.0",
         familyJoin: true,
-        driveSync: true,
-        googleClientId: "test-client-id.apps.googleusercontent.com",
-        googlePickerApiKey: "test-picker-key",
+        cloudSync: true,
+        cloudSetupDone: true,
+        cloudAuthenticated: false,
       }),
     });
   });
   await page.reload();
-  await expect(page.getByTestId("screen-drive-onboarding")).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByTestId("onboard-sync-own")).toBeVisible();
+  await expect(page.getByTestId("screen-cloud-login")).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole("region", { name: "Charakter" })).toHaveCount(0);
 });

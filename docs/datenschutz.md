@@ -7,4 +7,3 @@ CaliFit RPG ist als **datensparsame Self-Hosting-Anwendung** für Familien entwi
 - **Technisch notwendiges Cookie:** Für die Anmeldung im Familien-Sync setzt ausschließlich euer eigener Worker ein `HttpOnly; SameSite=Strict; Secure`-Sitzungs-Cookie (`califit_cs`).
 - **Keine Geräte-Sensoren:** CaliFit RPG nutzt weder Kamera noch Mikrofon, GPS oder Bewegungssensoren.
 - **Volle Datenkontrolle:** Euer kompletter Spielstand lässt sich jederzeit im Menü unter **Familien-Sync > Spielstand sichern (.jsonl)** exportieren oder unter **Sicherungen & Zurücksetzen** vollständig löschen.
-- **Optionaler Google-Drive-Modus:** Falls eine Instanz ausdrücklich im älteren Google-Drive-Modus betrieben wird, greift sie über den eingeschränkten Scope `drive.file` ausschließlich auf die selbst erstellte oder ausgewählte Datei `califit-gruppe.jsonl` zu.

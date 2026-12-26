@@ -16,7 +16,7 @@ export CLOUDFLARE_ACCOUNT_ID="$(cat <sicherer-pfad>/cloudflare-account-id)"
 ## 1. Datenbank in der EU anlegen
 
 ```bash
-npx wrangler d1 create califit-rpg-db --jurisdiction=eu
+npx wrangler d1 create califit-rpg-db --location weur
 ```
 
 Die ausgegebene `database_id` in `wrangler.toml` anstelle von `00000000-0000-0000-0000-000000000000` eintragen. Keine Zeile `account_id` hinzufügen.

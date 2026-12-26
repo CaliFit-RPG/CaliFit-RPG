@@ -1,7 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { postSignOut } from "../src/google-login";
 import { canManageFamily, familyJoinLink, shareJoinLink, shareText } from "../src/ui/family-menu";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -18,24 +17,6 @@ describe("canManageFamily", () => {
     expect(canManageFamily("Held2", false, "session-token", true)).toBe(false);
     expect(canManageFamily("Held3", true, "family-fixture")).toBe(false);
     expect(canManageFamily("Held4", true, "family-fixture")).toBe(false);
-  });
-});
-
-describe("postSignOut", () => {
-  it("posts bearer token to /v1/identity/signout and handles errors gracefully", async () => {
-    const seen: { url: string; method?: string; auth?: string | null }[] = [];
-    const ok = await postSignOut("sess-123", (input, init) => {
-      seen.push({
-        url: typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url,
-        method: init?.method,
-        auth: new Headers(init?.headers).get("authorization"),
-      });
-      return Promise.resolve(new Response(JSON.stringify({ signedOut: true }), { status: 200 }));
-    });
-    expect(ok).toBe(true);
-    expect(seen).toEqual([{ url: "/v1/identity/signout", method: "POST", auth: "Bearer sess-123" }]);
-    expect(await postSignOut("", () => Promise.reject(new Error("should not call")))).toBe(false);
-    expect(await postSignOut("sess-123", () => Promise.reject(new Error("offline")))).toBe(false);
   });
 });
 

@@ -4,8 +4,7 @@ import { parseEventJson, type GameEvent } from "../src/engine";
 import type { LootItem } from "../src/engine/types";
 import { goldOf } from "../src/game/project-game";
 import { settleGear, type Worn } from "../src/game/worn";
-import { openFamilyStore, META_EPOCH, META_DRIVE_FILE_ID, META_SYNC_MODE, TOKEN_DRIVE_ACCESS, TOKEN_DRIVE_EXPIRES } from "../src/store";
-import { resetDriveGroup } from "../src/sync/google-drive";
+import { openFamilyStore } from "../src/store";
 import { compareArrow, equipTarget, sellableJunk } from "../src/ui/gear-screen-model";
 import { exerciseEvent, itemUpgradedEvent, missionEvent } from "../src/ui/journal";
 
@@ -107,40 +106,6 @@ describe("Re-Audit Etappe A (0.19.0) – P0-1 bis P0-4 & P2-2", () => {
 
     const junk = sellableJunk([newSword, newRing, trueTrashSword, trueTrashRing], worn, 25);
     expect(junk.map((i) => i.itemId)).toEqual(["w4", "r4"]);
-  });
-
-  it("P0-3: resetDriveGroup behält lokale Daten & Epoche unverändert, wenn Drive-PATCH fehlschlägt", async () => {
-    const store = openFamilyStore({ name: `califit-p03-${Date.now()}` });
-    try {
-      const snap0 = await store.load();
-      await store.append(
-        exerciseEvent({
-          personId: "Held1",
-          deviceId: snap0.deviceId,
-          exercise: "PUSHUP",
-          amount: 20,
-          localDate: "2026-12-06",
-          nowMs: BASE_MS,
-        }),
-      );
-      await store.writeMeta([
-        [META_SYNC_MODE, "drive"],
-        [META_DRIVE_FILE_ID, "file-123"],
-        [META_EPOCH, 100],
-      ]);
-      await store.putToken(TOKEN_DRIVE_ACCESS, "tok");
-      await store.putToken(TOKEN_DRIVE_EXPIRES, String(BASE_MS + 3_600_000));
-
-      const failingFetch: typeof fetch = () => Promise.resolve(new Response("server down", { status: 503 }));
-      const ok = await resetDriveGroup(store, "all", { fetchImpl: failingFetch, nowMs: BASE_MS + 5_000 });
-      expect(ok).toBe(false);
-
-      const snapAfter = await store.load();
-      expect(snapAfter.events.length).toBe(1);
-      expect(await store.readMetaNumber(META_EPOCH)).toBe(100);
-    } finally {
-      store.close();
-    }
   });
 
   it("P0-4: Client-Parser blockiert exponentielle Legacy-Goldfälschungen", () => {

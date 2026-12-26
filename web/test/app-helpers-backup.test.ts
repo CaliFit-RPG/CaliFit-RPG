@@ -57,7 +57,6 @@ describe("0.30.0 App-Helpers, StaleResetWriteError & PIN-Crypto-Härtung", () =>
     expect(backupReasonLabel("manual")).toBe("Manuell");
     expect(backupReasonLabel("hourly")).toBe("Stündlich");
     expect(isProtectedDestination("export")).toBe(true);
-    expect(isProtectedDestination("requests")).toBe(true);
     expect(isProtectedDestination("reset")).toBe(true);
     expect(isProtectedDestination("character")).toBe(false);
   });

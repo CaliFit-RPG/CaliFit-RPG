@@ -3,10 +3,6 @@ export interface Env {
   ADMIN_TOKEN?: string;
   FAMILY_TOKEN_HASH?: string;
   TRACE_BATCH?: string;
-  GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
-  GOOGLE_PICKER_API_KEY?: string;
-  GOOGLE_LOGIN?: string;
   FAMILY_JOIN?: string;
   CLOUD_SYNC?: string;
 }

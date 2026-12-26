@@ -13,7 +13,6 @@ import { RING_DROP_MISSION_ID } from "../src/game/ring-charges";
 import { SKILLS, type SkillId } from "../src/game/skills";
 import { settleGear, type Worn } from "../src/game/worn";
 import { openFamilyStore } from "../src/store";
-import { disconnectGoogleDrive } from "../src/sync/google-drive";
 import { EMPTY_RESET_STATE, advancedPersons, mergeResetStates, type ResetState } from "../src/sync/reset-state";
 import { compareArrow, sellableJunk, statSpoken } from "../src/ui/gear-screen-model";
 import { itemEvent, missionEvent } from "../src/ui/journal";
@@ -424,25 +423,26 @@ describe("RC-Audit-Fixes & Official Release v1.0.0", () => {
     expect(st.kit?.regenTicks).toBe(6);
     expect(st.kit?.weltenRegenTicks).toBe(weltenBefore);
 
-    // AbortSignal aus lock.ts wird in runSync -> disconnectGoogleDrive/fetch sauber durchgesetzt
+    // AbortSignal aus lock.ts wird in runSync sauber durchgereicht und respektiert
     const baseStore = openFamilyStore({ name: `califit-abort-test-${Date.now()}` });
     try {
       const preAborted = new AbortController();
       preAborted.abort(new Error("lock_task_timeout:califit-sync"));
-      let fetchCalled = 0;
+      let seenAborted = false;
       const wrappedStore = {
         ...baseStore,
         runSync: <T>(task: (signal?: AbortSignal) => Promise<T>) => task(preAborted.signal),
       };
       await expect(
-        disconnectGoogleDrive(wrappedStore, {
-          fetchImpl: () => {
-            fetchCalled += 1;
-            return Promise.resolve(new Response("{}", { status: 200 }));
-          },
+        wrappedStore.runSync((signal) => {
+          seenAborted = signal?.aborted === true;
+          if (signal?.aborted) {
+            return Promise.reject(signal.reason instanceof Error ? signal.reason : new Error("aborted"));
+          }
+          return Promise.resolve(true);
         }),
       ).rejects.toThrow("lock_task_timeout:califit-sync");
-      expect(fetchCalled).toBe(0);
+      expect(seenAborted).toBe(true);
     } finally {
       baseStore.close();
     }

@@ -4,48 +4,33 @@ import { handleRequest } from "../../src/index";
 import type { Env } from "../../src/types";
 
 describe("index handleRequest (node)", () => {
-  it("GET /v1/health", async () => {
+  it("GET /v1/health liefert nur reine Cloudflare-Felder ohne Google-Altlasten", async () => {
     const env = {
-      GOOGLE_LOGIN: "off",
-      FAMILY_JOIN: "on",
+      FAMILY_JOIN: "off",
       ADMIN_TOKEN: "admin",
       FAMILY_TOKEN_HASH: "hash",
       DB: {} as D1Database,
     } as Env;
     const response = await handleRequest(new Request("http://127.0.0.1/v1/health"), env);
     expect(response.status).toBe(200);
-    const body = (await response.json()) as { schemaVersion: number; minAppVersion: string; familyJoin: boolean; googleClientId?: string };
-    expect(body.schemaVersion).toBe(KNOWN_SCHEMA);
-    expect(body.minAppVersion).toBe(MIN_APP_VERSION);
-    expect(body.familyJoin).toBe(true);
-    expect(body.googleClientId).toBeUndefined();
-  });
-
-  it("health nennt die Client-Kennung nur bei GOOGLE_LOGIN=on", async () => {
-    const base = { ADMIN_TOKEN: "admin", FAMILY_TOKEN_HASH: "hash", DB: {} as D1Database } as Env;
-    const on = await handleRequest(
-      new Request("http://127.0.0.1/v1/health"),
-      { ...base, GOOGLE_LOGIN: "on", GOOGLE_CLIENT_ID: "califit-test.apps.googleusercontent.com", FAMILY_JOIN: "on" },
-    );
-    expect(await on.json()).toEqual({
-      schemaVersion: KNOWN_SCHEMA,
-      minAppVersion: MIN_APP_VERSION,
-      familyJoin: true,
-      googleClientId: "califit-test.apps.googleusercontent.com",
-    });
-    const closed = await handleRequest(new Request("http://127.0.0.1/v1/health"), { ...base, GOOGLE_LOGIN: "on", GOOGLE_CLIENT_ID: "califit-test.apps.googleusercontent.com", FAMILY_JOIN: "off" });
-    expect(await closed.json()).toEqual({
+    expect(await response.json()).toEqual({
       schemaVersion: KNOWN_SCHEMA,
       minAppVersion: MIN_APP_VERSION,
       familyJoin: false,
-      googleClientId: "califit-test.apps.googleusercontent.com",
     });
-    const empty = await handleRequest(new Request("http://127.0.0.1/v1/health"), { ...base, GOOGLE_LOGIN: "on", GOOGLE_CLIENT_ID: "", FAMILY_JOIN: "on" });
-    const emptyBody = (await empty.json()) as { googleClientId?: string; familyJoin: boolean };
-    expect(emptyBody.familyJoin).toBe(true);
-    expect(emptyBody.googleClientId).toBeUndefined();
-    const off = await handleRequest(new Request("http://127.0.0.1/v1/health"), { ...base, GOOGLE_LOGIN: "off", GOOGLE_CLIENT_ID: "califit-test.apps.googleusercontent.com" });
-    const offBody = (await off.json()) as { googleClientId?: string };
-    expect(offBody.googleClientId).toBeUndefined();
+  });
+
+  it("arbeitet ohne D1-Bindung und sperrt alte Endpunkte mit 404", async () => {
+    const zeroDbEnv = { FAMILY_JOIN: "off" } as unknown as Env;
+    const oauth = await handleRequest(
+      new Request("https://califit.example/v1/oauth/exchange", { method: "POST" }),
+      zeroDbEnv,
+    );
+    expect(oauth.status).toBe(404);
+    const signin = await handleRequest(
+      new Request("https://califit.example/v1/identity/signin", { method: "POST" }),
+      zeroDbEnv,
+    );
+    expect(signin.status).toBe(404);
   });
 });

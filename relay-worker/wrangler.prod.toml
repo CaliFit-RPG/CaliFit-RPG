@@ -1,4 +1,4 @@
-# Produktions-Briefkasten. GOOGLE_LOGIN bleibt "off", bis der Tech Lead ihn nach G3 setzt.
+# Produktions-Worker (Cloudflare D1).
 name = "califit-relay"
 main = "src/index.ts"
 compatibility_date = "2026-08-22"
@@ -10,9 +10,8 @@ database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [vars]
-GOOGLE_CLIENT_ID = "__SET_BY_DEPLOY__"
-GOOGLE_LOGIN = "off"
-FAMILY_JOIN = "on"
+CLOUD_SYNC = "on"
+FAMILY_JOIN = "off"
 
 [assets]
 directory = "../web/dist"

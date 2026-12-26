@@ -1,9 +1,9 @@
-# Staging-Briefkasten. GOOGLE_LOGIN bleibt "off", bis der Tech Lead den Test schaltet.
+# Staging-Worker (Cloudflare D1).
 name = "califit-relay-staging"
 main = "src/index.ts"
 compatibility_date = "2026-08-22"
 
-# Vorlage. Echte Datenbank-IDs setzt nur die Deploy-Box.
+# Vorlage. Echte Datenbank-IDs setzt nur die Deploy-Umgebung.
 [[d1_databases]]
 binding = "DB"
 database_name = "califit-staging"
@@ -11,9 +11,8 @@ database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [vars]
-GOOGLE_CLIENT_ID = "__SET_BY_DEPLOY__"
-GOOGLE_LOGIN = "off"
-FAMILY_JOIN = "on"
+CLOUD_SYNC = "on"
+FAMILY_JOIN = "off"
 
 [assets]
 directory = "../web/dist"

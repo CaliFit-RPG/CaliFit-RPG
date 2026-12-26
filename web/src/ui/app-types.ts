@@ -5,7 +5,7 @@ import type { BandItemId } from "./band-icon";
 import { AUTO_RELOAD_MARK } from "./sync-warn";
 
 export type BandPage = "character" | "gear" | "skills" | "quests";
-export type Page = BandPage | "board" | "profile" | "members" | "about" | "export" | "sync" | "reset" | "correct" | "requests";
+export type Page = BandPage | "board" | "profile" | "members" | "about" | "export" | "sync" | "reset" | "correct";
 export type Destination = Page | "capture";
 export type BandId = BandItemId;
 
@@ -34,21 +34,6 @@ export type Phase =
       draft: LookChoice;
       tab: HeroTab;
       moment: boolean;
-    }
-  | {
-      kind: "request";
-      credential: string;
-      person: PersonId | null;
-      hint: string | null;
-      dropLocal: boolean;
-    }
-  | {
-      kind: "waiting";
-      credential: string;
-      requestId: string;
-      person: PersonId;
-      deviceId: string;
-      dropLocal: boolean;
     };
 
 export type InstallPrompt = Event & { prompt: () => Promise<void> };
@@ -129,9 +114,6 @@ export function bandCurrent(capture: boolean, page: Page): BandId | null {
 }
 
 export function phaseFor(snap: Snapshot, current: Phase, nowMs: number): Phase {
-  if (current.kind === "request" || current.kind === "waiting") {
-    return current;
-  }
   if (snap.personId === null) {
     return { kind: "who" };
   }

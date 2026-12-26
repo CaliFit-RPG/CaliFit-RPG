@@ -134,7 +134,7 @@ export function CloudOnboarding(props: {
         </form>
         {props.localEventCount > 0 ? (
           <p class="privacy-text" data-testid="cloud-local-keep-note">
-            Hinweis: Vorhandene lokale Einträge bleiben geschützt und werden beim Anmelden sauber abgeglichen.
+            Vorhandene lokale Einträge bleiben geschützt und werden beim Anmelden sauber abgeglichen.
           </p>
         ) : null}
       </ScreenCard>
@@ -208,7 +208,7 @@ export function CloudOnboarding(props: {
             type={showPw ? "text" : "password"}
             autoComplete="new-password"
             maxLength={128}
-            placeholder="Familien-Passwort (mind. 6 Zeichen)"
+            placeholder="Passwort (mind. 6 Zeichen)"
             aria-label="Familien-Passwort"
             data-testid="cloud-setup-passcode"
             value={passcode}
@@ -231,7 +231,7 @@ export function CloudOnboarding(props: {
         ) : null}
         <OrangeButton
           type="submit"
-          label={props.busy ? "Richte ein …" : "Familiengruppe starten"}
+          label={props.busy ? "Richte ein …" : importJsonl !== null ? "Importieren & starten" : "Familiengruppe starten"}
           testId="cloud-setup-submit"
           disabled={!canSetup}
         />
