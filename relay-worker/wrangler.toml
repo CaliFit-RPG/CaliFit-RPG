@@ -1,0 +1,33 @@
+# CaliFit RPG Familienbriefkasten.
+# database_id ist kein Geheimnis. Den Platzhalter nach `wrangler d1 create` ersetzen.
+name = "califit-relay"
+main = "src/index.ts"
+# 2026-08-22 ist das neueste Datum, das die Workerd-Fassung in
+# @cloudflare/vitest-pool-workers 0.23.0 startet. Jünger bricht die Tests ab.
+compatibility_date = "2026-08-22"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "califit"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+# Öffentliche Client-Kennung. Der Tech Lead ersetzt den Platzhalter.
+GOOGLE_CLIENT_ID = "__SET_BY_TL__"
+# "on" schaltet die Google-Pfade frei. Bis dahin antworten sie 404.
+GOOGLE_LOGIN = "off"
+# "off" schaltet POST /v1/join mit Familien-Token ab. Der Admin-Join bleibt.
+FAMILY_JOIN = "on"
+
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/v1/*"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

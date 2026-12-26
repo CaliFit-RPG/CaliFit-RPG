@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 100%;
+  background: #FFF6E8;
+  color: #1E2A4A;
+  --paper: #FFF6E8;
+  --ink: #1E2A4A;
+  --grass: #1E8348;
+  --card: #FFFFFF;
+  --white: #FFFFFF;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  min-height: 48px;
+  min-width: 48px;
+  border: 0;
+  border-radius: 16px;
+  padding: 8px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shell {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 16px;
+}
+
+.brand,
+.screen-title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.scene-label,
+.board-line {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.board-line { font-size: 1rem; }
+
+.skip {
+  background: var(--grass);
+  color: var(--white);
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 8px;
+}
+
+.board-copy { min-width: 0; }

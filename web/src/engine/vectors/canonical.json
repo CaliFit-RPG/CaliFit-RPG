@@ -1,0 +1,18 @@
+[
+  {
+    "name": "pushup",
+    "canonical": "{\"createdAt\":\"2026-11-26T08:00:00Z\",\"deviceId\":\"00000000000000000000000001\",\"id\":\"00000000000000000000000002\",\"localDate\":\"2026-11-26\",\"payload\":{\"amount\":10,\"exercise\":\"PUSHUP\"},\"personId\":\"Held3\",\"schemaVersion\":1,\"type\":\"ExerciseLogged\"}"
+  },
+  {
+    "name": "void",
+    "canonical": "{\"createdAt\":\"2026-11-26T08:00:00Z\",\"deviceId\":\"00000000000000000000000001\",\"id\":\"00000000000000000000000002\",\"localDate\":\"2026-11-26\",\"payload\":{\"targetId\":\"00000000000000000000000002\"},\"personId\":\"Held3\",\"schemaVersion\":1,\"type\":\"EntryVoided\"}"
+  },
+  {
+    "name": "corrected",
+    "canonical": "{\"createdAt\":\"2026-11-26T08:00:00Z\",\"deviceId\":\"00000000000000000000000001\",\"id\":\"00000000000000000000000002\",\"localDate\":\"2026-11-26\",\"payload\":{\"amount\":4,\"targetId\":\"00000000000000000000000002\"},\"personId\":\"Held3\",\"schemaVersion\":1,\"type\":\"EntryCorrected\"}"
+  },
+  {
+    "name": "point",
+    "canonical": "{\"createdAt\":\"2026-11-26T08:00:00Z\",\"deviceId\":\"00000000000000000000000001\",\"id\":\"00000000000000000000000002\",\"localDate\":\"2026-11-26\",\"payload\":{\"attribute\":\"END\"},\"personId\":\"Held3\",\"schemaVersion\":1,\"type\":\"PointAllocated\"}"
+  }
+]

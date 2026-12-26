@@ -1,0 +1,31 @@
+{
+  "$schema": "web/node_modules/wrangler/config-schema.json",
+  "name": "califit-rpg",
+  "main": "relay-worker/src/index.ts",
+  "compatibility_date": "2026-08-22",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "califit-rpg-db",
+      "database_id": "",
+      "migrations_dir": "relay-worker/migrations"
+    }
+  ],
+  "vars": {
+    "CLOUD_SYNC": "on",
+    "GOOGLE_LOGIN": "off",
+    "FAMILY_JOIN": "off"
+  },
+  "assets": {
+    "directory": "web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/v1/*"]
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { durationSeconds, foeLeftPercent, parallaxOffset, playStage, pouchSize, shownGold, SKILL_SLOTS, trailFlags } from "../src/ui/mission-screen-model";
+
+describe("Kampfbild", () => {
+  it("rechnet Versatz, Gegner, Gold und Etappe", () => {
+    expect(parallaxOffset(100, 1, true)).toBe(0);
+    expect(parallaxOffset(10, 0.5, false)).toBe(-5);
+    expect(parallaxOffset(500, 1, false)).toBe(-80);
+    expect(foeLeftPercent(0)).toBeGreaterThan(26);
+    expect(shownGold(20, 8, false)).toBe(20);
+    expect(shownGold(20, 8, true)).toBe(28);
+    expect(playStage(34, null, null)).toBe(34);
+    expect(playStage(34, 2, null)).toBe(2);
+    expect(playStage(34, 0, null)).toBe(1);
+    expect(playStage(34, 40, null)).toBe(34);
+    expect(playStage(34, 2, 8)).toBe(8);
+    expect(playStage(34, 2, 0)).toBe(2);
+    expect(playStage(34, 2, 501)).toBe(2);
+    expect(durationSeconds(0.2)).toBe(1);
+    expect(durationSeconds(40.4)).toBe(40);
+    expect(durationSeconds(9000)).toBe(1800);
+    expect(pouchSize(10, 173)).toBe(1);
+    expect(pouchSize(80, 173)).toBe(2);
+    expect(pouchSize(173, 173)).toBe(3);
+    expect(pouchSize(4, 0)).toBe(1);
+    const apart = trailFlags(37, 10);
+    expect(apart.end).toBe(37);
+    expect(apart.sleep).toBe(100);
+    expect(apart.hero).toBeLessThan(apart.sleep);
+    const together = trailFlags(2, 2);
+    expect(together.sleep - together.hero).toBe(18);
+    expect(trailFlags(1, 1).hero - trailFlags(1, 1).sleep).toBe(18);
+    expect(trailFlags(0, 1)).toEqual({ end: 1, sleep: 0, hero: 0 });
+    const far = trailFlags(23, 1);
+    expect(far).toEqual({ end: 23, sleep: 100, hero: 0 });
+    expect(far.sleep - far.hero).toBeGreaterThanOrEqual(18);
+    expect(SKILL_SLOTS.map((slot) => slot?.id ?? null)).toEqual(["charge", "breath", null, null]);
+    expect(SKILL_SLOTS[0]?.label).toBe("Ansturm");
+    expect(SKILL_SLOTS[1]?.label).toBe("Heilung");
+    expect(SKILL_SLOTS[1]?.aria).toBe("Heilung");
+    expect(SKILL_SLOTS[1]?.testId).toBe("skill-2");
+  });
+});

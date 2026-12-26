@@ -1,0 +1,11 @@
+{
+  "name": "califit-rpg",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm --prefix web ci && npm --prefix web run build",
+    "deploy": "npm --prefix web exec -- wrangler d1 migrations apply DB --remote --config wrangler.jsonc && npm --prefix web exec -- wrangler deploy --config wrangler.jsonc"
+  }
+}

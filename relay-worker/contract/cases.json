@@ -1,0 +1,2910 @@
+{
+  "protocol": {
+    "auth": "none | family | admin | wrong | rotated, Werte aus fixtures. Nie in der Antwort.",
+    "payloadPad": "Vor dem Senden wird payload.pad eine Zeichenkette dieser Länge und payloadPad entfernt.",
+    "generate": "counter-ulid ab 1. 26 Zeichen: Index 0 ist 0, Index 1 ist 1, der Rest ist der Zähler in Crockford-Base32, niederwertig rechts. amount = (n % 20) + 1, exercise PUSHUP.",
+    "bytes": "Rohkörper dieser Länge, kein JSON.",
+    "arrange": "Setzt meta.family_token_hash oder Ereignisse mit fester seq. Kein Produktionsendpunkt.",
+    "runner": "both läuft im Worker und im Kotlin-Fake. client nur im Kotlin-Fake."
+  },
+  "fixtures": {
+    "familyToken": "family-fixture",
+    "adminToken": "admin-fixture",
+    "wrongToken": "wrong-fixture",
+    "rotatedToken": "rotated-family-fixture-token-32b"
+  },
+  "idVector": {
+    "counter": 1,
+    "ulid": "01000000000000000000000001"
+  },
+  "devices": {
+    "held1": "01ADMNADMNADMNADMNADMNADMN",
+    "held12": "01ADMNADMNADMNADMNADMNPAPB",
+    "held13": "01ADMNADMNADMNADMNADMNPAPC",
+    "held14": "01ADMNADMNADMNADMNADMNPAPD",
+    "held15": "01ADMNADMNADMNADMNADMNPAPE",
+    "held16": "01ADMNADMNADMNADMNADMNPAPF",
+    "held2": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+    "held22": "01MEMBMEMBMEMBMEMBMEMBMAMB"
+  },
+  "cases": [
+    {
+      "id": "health-without-token",
+      "steps": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/health",
+            "auth": "none"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "schemaVersion": 1,
+              "minAppVersion": "0.8.0",
+              "familyJoin": true
+            },
+            "rawExcludes": [
+              "Held1",
+              "Held2",
+              "Held3",
+              "Held4",
+              "inserted",
+              "family-fixture",
+              "admin-fixture"
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 1
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/health",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "schemaVersion": 1,
+              "minAppVersion": "0.8.0",
+              "familyJoin": true
+            },
+            "rawExcludes": [
+              "Held1",
+              "Held2",
+              "Held3",
+              "Held4",
+              "inserted",
+              "family-fixture"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-ulid-same-content-ignored",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "inserted": 1,
+              "ignored": 0,
+              "lastSeq": 1,
+              "confirmed": [
+                "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+              ]
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "inserted": 0,
+              "ignored": 1,
+              "lastSeq": 1,
+              "confirmed": [
+                "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+              ]
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 1,
+            "eventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+            ],
+            "payloadAmounts": {
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-ulid-different-content-conflict",
+      "note": "409 nennt conflictId. Der Stapel gilt ganz oder gar nicht, der Bestand bleibt.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 1,
+              "lastSeq": 1
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 11
+                  }
+                },
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 409,
+            "body": {
+              "code": "conflict",
+              "conflictId": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 1,
+            "eventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+            ],
+            "payloadAmounts": {
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq-rejected",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  },
+                  "seq": 1
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 400,
+            "body": {
+              "code": "seq_not_allowed"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 0,
+            "eventSeqs": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-pages-short-last",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 1
+                  }
+                },
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 2
+                  }
+                },
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 3
+                  }
+                },
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 4
+                  }
+                },
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 5
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 5,
+              "ignored": 0,
+              "lastSeq": 5
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=2",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventSeqs": [
+              1,
+              2
+            ],
+            "eventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+              "01ARZ3NDEKTSV4RRFFQ69G5FAW"
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=2&limit=2",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventSeqs": [
+              3,
+              4
+            ],
+            "eventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+              "01ARZ3NDEKTSV4RRFFQ69G5FAY"
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=4&limit=2",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 1,
+            "eventSeqs": [
+              5
+            ],
+            "eventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAZ"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq-gap-skips-nothing",
+      "steps": [
+        {
+          "arrange": {
+            "events": [
+              {
+                "seq": 1,
+                "event": {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 1
+                  }
+                }
+              },
+              {
+                "seq": 2,
+                "event": {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 2
+                  }
+                }
+              },
+              {
+                "seq": 4,
+                "event": {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 3
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventSeqs": [
+              1,
+              2,
+              4
+            ],
+            "eventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+              "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+              "01ARZ3NDEKTSV4RRFFQ69G5FAX"
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=2&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventSeqs": [
+              4
+            ],
+            "eventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAX"
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=4&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 0,
+            "eventSeqs": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-person-forbidden",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held2",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 403,
+            "body": {
+              "code": "forbidden"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "revoke-blocks-post-keeps-get",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 1
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/device/revoke",
+            "auth": "admin",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "revoked": true
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 403,
+            "body": {
+              "code": "forbidden"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+            ],
+            "eventCount": 1,
+            "payloadAmounts": {
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-token-hides-token",
+      "steps": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=10",
+            "auth": "wrong"
+          },
+          "expect": {
+            "status": 401,
+            "body": {
+              "code": "unauthorized"
+            },
+            "rawExcludes": [
+              "wrong-fixture",
+              "family-fixture",
+              "admin-fixture",
+              "rotated-family-fixture-token-32b"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "request-too-large",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "bytes": 262145
+          },
+          "expect": {
+            "status": 413,
+            "body": {
+              "code": "payload_too_large"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "event-too-large",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 1
+                  },
+                  "payloadPad": 5000
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 400,
+            "body": {
+              "code": "event_too_large"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "rejoin-same-device",
+      "note": "Wiedereintritt behält die deviceId. Andere Person an derselben deviceId ist 409.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held2"
+            }
+          },
+          "expect": {
+            "status": 409,
+            "body": {
+              "code": "person_mismatch"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 1
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+                  "type": "ExerciseLogged",
+                  "personId": "Held2",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 403,
+            "body": {
+              "code": "forbidden"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "device-cap-ignores-revoked",
+      "note": "Join hat keine Grenze. Ein widerrufenes Gerät bleibt verboten.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPB",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPB",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPC",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPC",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPD",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPD",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPE",
+              "personId": "Held1"
+            }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPE", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/device/revoke",
+            "auth": "admin",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "revoked": true
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPE",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPE",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPF",
+              "personId": "Held1"
+            }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPF", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 403,
+            "body": {
+              "code": "forbidden"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "schema-too-new",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 2,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 409,
+            "body": {
+              "code": "schema_too_new"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-route-family-token",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/family",
+            "auth": "family",
+            "body": {
+              "data": {
+                "name": "Familie"
+              }
+            }
+          },
+          "expect": {
+            "status": 401,
+            "body": {
+              "code": "unauthorized"
+            },
+            "rawExcludes": [
+              "family-fixture",
+              "admin-fixture"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rotate-old-token-devices-and-same-token-noop",
+      "note": "Altes Token sofort 401. Geräte und Sitzungen bleiben. Dieselbe newToken-Wiederholung ändert nichts.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "personId": "Held2"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "personId": "Held2"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+                  "type": "ExerciseLogged",
+                  "personId": "Held2",
+                  "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 8
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 1
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/rotate",
+            "auth": "admin",
+            "body": {
+              "newToken": "rotated-family-fixture-token-32b",
+              "keepDeviceId": "01ADMNADMNADMNADMNADMNADMN"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "changed": true
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=10",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 401,
+            "body": {
+              "code": "unauthorized"
+            },
+            "rawExcludes": [
+              "family-fixture",
+              "rotated-family-fixture-token-32b",
+              "admin-fixture"
+            ]
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "rotated",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+                  "type": "ExerciseLogged",
+                  "personId": "Held2",
+                  "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 3
+                  }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1 } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "rotated",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 4
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 1
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "rotated",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMAMB",
+              "personId": "Held2"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMAMB",
+              "personId": "Held2"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/rotate",
+            "auth": "admin",
+            "body": {
+              "newToken": "rotated-family-fixture-token-32b",
+              "keepDeviceId": "01ADMNADMNADMNADMNADMNADMN"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "changed": false
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "rotated",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+                  "type": "ExerciseLogged",
+                  "personId": "Held2",
+                  "deviceId": "01MEMBMEMBMEMBMEMBMEMBMAMB",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 5
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 1
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "rotated",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+                  "type": "ExerciseLogged",
+                  "personId": "Held2",
+                  "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 6
+                  }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1 } }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=10",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 401,
+            "body": {
+              "code": "unauthorized"
+            },
+            "rawExcludes": [
+              "family-fixture"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "family-token-checked-against-meta",
+      "note": "Liegt ein Hash in meta, prüft der Worker nur den. Der Start-Secret gilt dann nicht mehr.",
+      "steps": [
+        {
+          "arrange": {
+            "familyTokenHash": "0e882e65251a22d6b9b1825e3f2fea2600c9f9a4d218f12541f8dd2ff18764e8"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=10",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 401,
+            "body": {
+              "code": "unauthorized"
+            },
+            "rawExcludes": [
+              "family-fixture",
+              "0e882e65251a22d6b9b1825e3f2fea2600c9f9a4d218f12541f8dd2ff18764e8"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile-stale-rev",
+      "steps": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/v1/profile",
+            "auth": "family",
+            "body": {
+              "personId": "Held1",
+              "baseRev": 0,
+              "data": {
+                "name": "Held1"
+              }
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "personId": "Held1",
+              "rev": 1
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/v1/profile",
+            "auth": "family",
+            "body": {
+              "personId": "Held1",
+              "baseRev": 0,
+              "data": {
+                "name": "Anders"
+              }
+            }
+          },
+          "expect": {
+            "status": 409,
+            "body": {
+              "code": "rev_conflict",
+              "personId": "Held1",
+              "rev": 1,
+              "data": {
+                "name": "Held1"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/v1/profile",
+            "auth": "family",
+            "body": {
+              "personId": "Held1",
+              "baseRev": 1,
+              "data": {
+                "name": "Held1"
+              }
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "personId": "Held1",
+              "rev": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "token-in-query-rejected",
+      "steps": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/health?token=wrong-fixture",
+            "auth": "none"
+          },
+          "expect": {
+            "status": 400,
+            "body": {
+              "code": "token_in_query"
+            },
+            "rawExcludes": [
+              "wrong-fixture",
+              "family-fixture"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "batch-500",
+      "note": "500 Ereignisse in einem Schreibstapel. Die SQL-Form (ein batch, höchstens 10 Zeilen) prüft der Worker-Test. Miniflare erzwingt die 50er-Grenze nicht.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "generate": {
+              "count": 500,
+              "personId": "Held1",
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 500,
+              "ignored": 0,
+              "lastSeq": 500
+            },
+            "confirmedCount": 500
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 500,
+            "firstSeq": 1,
+            "lastEventSeq": 500
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=499&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventSeqs": [
+              500
+            ],
+            "eventCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "client-conflict-resends-rest",
+      "runner": "client",
+      "note": "409 nennt conflictId. Der Client nimmt nur diese ULID aus der Warteschlange, lässt das Ereignis lokal stehen und schickt den Rest sofort erneut.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+              "personId": "Held1"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": {
+                    "exercise": "PUSHUP",
+                    "amount": 10
+                  }
+                }
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "fields": {
+              "inserted": 1
+            }
+          }
+        },
+        {
+          "client": {
+            "personId": "Held1",
+            "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+            "queue": [
+              {
+                "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+                "type": "ExerciseLogged",
+                "personId": "Held1",
+                "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                "createdAt": "2026-11-26T08:00:00Z",
+                "localDate": "2026-11-26",
+                "schemaVersion": 1,
+                "payload": {
+                  "exercise": "PUSHUP",
+                  "amount": 99
+                }
+              },
+              {
+                "id": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+                "type": "ExerciseLogged",
+                "personId": "Held1",
+                "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                "createdAt": "2026-11-26T08:00:00Z",
+                "localDate": "2026-11-26",
+                "schemaVersion": 1,
+                "payload": {
+                  "exercise": "PUSHUP",
+                  "amount": 4
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "conflictIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+            ],
+            "confirmedIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FB0"
+            ],
+            "keptLocalIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+              "01ARZ3NDEKTSV4RRFFQ69G5FB0"
+            ],
+            "serverEventIds": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+              "01ARZ3NDEKTSV4RRFFQ69G5FB0"
+            ],
+            "resendOmits": [
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+            ],
+            "payloadAmounts": {
+              "01ARZ3NDEKTSV4RRFFQ69G5FAV": 10,
+              "01ARZ3NDEKTSV4RRFFQ69G5FB0": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reset-all-bumps-epoch-and-seq",
+      "note": "Reset löscht Einträge, hebt epoch und seq_floor. Die nächste seq liegt über dem alten MAX. Geräte bleiben, deshalb darf dasselbe Gerät danach schreiben.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "PUSHUP", "amount": 3 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1, "lastSeq": 1 } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/reset",
+            "auth": "admin",
+            "body": { "scope": "all" }
+          },
+          "expect": { "status": 200, "fields": { "epoch": 1, "scope": "all" } }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": { "status": 200, "eventCount": 0, "fields": { "epoch": 1, "resetPerson": null } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "headers": { "CaliFit-Epoch": "0" },
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "PUSHUP", "amount": 4 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 409, "body": { "error": "epoch_changed", "epoch": 1 } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "headers": { "CaliFit-Epoch": "1" },
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "PUSHUP", "amount": 4 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1, "lastSeq": 2 } }
+        }
+      ]
+    },
+    {
+      "id": "reset-person-keeps-others",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB", "personId": "Held2" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB3",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "PUSHUP", "amount": 5 }
+                },
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB4",
+                  "type": "ExerciseLogged",
+                  "personId": "Held2",
+                  "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "SQUAT", "amount": 6 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 2, "lastSeq": 2 } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/reset",
+            "auth": "admin",
+            "body": { "scope": "person", "personId": "Held2" }
+          },
+          "expect": { "status": 200, "fields": { "epoch": 1, "scope": "person", "personId": "Held2" } }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": {
+            "status": 200,
+            "eventCount": 1,
+            "eventIds": ["01ARZ3NDEKTSV4RRFFQ69G5FB3"],
+            "fields": { "epoch": 1, "resetPerson": "Held2" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reset-rejects-family-token",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/reset",
+            "auth": "family",
+            "body": { "scope": "all" }
+          },
+          "expect": { "status": 401, "body": { "code": "unauthorized" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/reset",
+            "auth": "wrong",
+            "body": { "scope": "all" }
+          },
+          "expect": { "status": 401, "body": { "code": "unauthorized" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/reset",
+            "auth": "none",
+            "body": { "scope": "all" }
+          },
+          "expect": { "status": 401, "body": { "code": "unauthorized" } }
+        }
+      ]
+    },
+    {
+      "id": "leave-revokes-and-admin-stays",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "admin",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "personId": "Held2",
+              "deviceKey": "device-key-held2-fixture-32bytes!!"
+            }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "deviceKey": "device-key-held2-fixture-32bytes!!"
+            }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB5",
+                  "type": "ExerciseLogged",
+                  "personId": "Held2",
+                  "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "SITUP", "amount": 2 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1 } }
+        }
+      ]
+    },
+    {
+      "id": "reset-missing-epoch-rejected",
+      "note": "Nach der ersten Epoche lehnt der Server einen Post ohne CaliFit-Epoch ab. Die Liste bleibt leer.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "PUSHUP", "amount": 3 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1, "lastSeq": 1 } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/reset",
+            "auth": "admin",
+            "body": { "scope": "all" }
+          },
+          "expect": { "status": 200, "fields": { "epoch": 1, "scope": "all" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB7",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "PUSHUP", "amount": 5 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 409, "body": { "error": "epoch_changed", "epoch": 1 } }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": { "status": 200, "eventCount": 0 }
+        }
+      ]
+    },
+    {
+      "id": "reset-floor-stays-above-old-max",
+      "note": "Ein zweiter Reset auf leerer Tabelle senkt seq_floor nicht. Die nächste seq bleibt über dem alten Maximum.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "PUSHUP", "amount": 3 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1, "lastSeq": 1 } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/reset",
+            "auth": "admin",
+            "body": { "scope": "all" }
+          },
+          "expect": { "status": 200, "fields": { "epoch": 1, "scope": "all" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/reset",
+            "auth": "admin",
+            "body": { "scope": "person", "personId": "Held1" }
+          },
+          "expect": { "status": 200, "fields": { "epoch": 2, "scope": "person", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "headers": { "CaliFit-Epoch": "2" },
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB8",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "PUSHUP", "amount": 6 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1, "lastSeq": 2 } }
+        }
+      ]
+    },
+    {
+      "id": "leave-rejects-foreign-device",
+      "note": "Das Familien-Token widerruft nur das Gerät, dessen Schlüssel mitgeschickt wird. Fremde Geräte entfernt der Admin.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "personId": "Held2",
+              "deviceKey": "device-key-held2-fixture-32bytes!!"
+            }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01H3RDH3RDH3RDH3RDH3RDH3RD",
+              "personId": "Held3",
+              "deviceKey": "device-key-held3-fixture-32bytes!"
+            }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": {
+              "deviceId": "01H3RDH3RDH3RDH3RDH3RDH3RD",
+              "deviceKey": "device-key-held2-fixture-32bytes!!"
+            }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB9",
+                  "type": "ExerciseLogged",
+                  "personId": "Held3",
+                  "deviceId": "01H3RDH3RDH3RDH3RDH3RDH3RD",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "SQUAT", "amount": 4 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1 } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/device/revoke",
+            "auth": "admin",
+            "body": { "deviceId": "01H3RDH3RDH3RDH3RDH3RDH3RD" }
+          },
+          "expect": { "status": 200 }
+        }
+      ]
+    },
+    {
+      "id": "app-lock-since-040",
+      "note": "Ab 0.4.0 weist POST /v1/events einen kleineren oder fehlenden CaliFit-App-Kopf mit 426 ab. Join und Health bleiben ohne den Kopf erreichbar. Das Minimum ist 0.8.0. Ein 0.7.4-Client bleibt vor dem Eintrag stehen, 0.8.0 schreibt ihn.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "appVersion": "0.3.1",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "JOG", "amount": 10 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 426, "body": { "code": "update_required" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "appVersion": "",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "JOG", "amount": 10 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 426, "body": { "code": "update_required" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/health",
+            "auth": "none"
+          },
+          "expect": { "status": 200, "body": { "schemaVersion": 1, "minAppVersion": "0.8.0", "familyJoin": true } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "appVersion": "0.7.4",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "JOG", "amount": 10 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 426, "body": { "code": "update_required" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/events",
+            "auth": "family",
+            "appVersion": "0.8.0",
+            "body": {
+              "events": [
+                {
+                  "id": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+                  "type": "ExerciseLogged",
+                  "personId": "Held1",
+                  "deviceId": "01ADMNADMNADMNADMNADMNADMN",
+                  "createdAt": "2026-11-26T08:00:00Z",
+                  "localDate": "2026-11-26",
+                  "schemaVersion": 1,
+                  "payload": { "exercise": "JOG", "amount": 10 }
+                }
+              ]
+            }
+          },
+          "expect": { "status": 200, "fields": { "inserted": 1 } }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/v1/events?since=0&limit=1000",
+            "auth": "family"
+          },
+          "expect": { "status": 200, "eventCount": 1, "eventIds": ["01ARZ3NDEKTSV4RRFFQ69G5FB1"] }
+        }
+      ]
+    },
+    {
+      "id": "legacy-key-not-bound-by-family-token",
+      "note": "Ein Bestandsgerät ohne Schlüssel nimmt keinen Schlüssel aus dem Familien-Token an. Nur das Admin-Token darf binden. Der fremde Schlüssel bleibt ungespeichert.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB", "personId": "Held2" }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB", "personId": "Held2" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "personId": "Held2",
+              "deviceKey": "attacker-device-key-32-bytes-long!"
+            }
+          },
+          "expect": { "status": 403, "body": { "code": "key_unbound" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/device/bind-key",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "deviceKey": "held2-honest-device-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 401, "body": { "code": "unauthorized" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/device/bind-key",
+            "auth": "admin",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "deviceKey": "held2-honest-device-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB", "bound": true } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "personId": "Held2",
+              "deviceKey": "held2-honest-device-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB", "personId": "Held2" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "personId": "Held2",
+              "deviceKey": "attacker-device-key-32-bytes-long!"
+            }
+          },
+          "expect": { "status": 403, "body": { "code": "forbidden" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": {
+              "deviceId": "01MEMBMEMBMEMBMEMBMEMBMEMB",
+              "deviceKey": "held2-honest-device-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        }
+      ]
+    },
+    {
+      "id": "admin-device-reclaimed-after-revoke",
+      "note": "Nach dem Widerruf bleibt admin_device auf dem alten Held1-Gerät, bis ein Held1-Beitritt das Admin-Token vorzeigt. Der erste Zeiger entsteht nur durch den Admin-Beitritt.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "admin",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/device/revoke",
+            "auth": "admin",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN" }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "revoked": true } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPB", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "admin",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPC", "personId": "Held1" }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPC", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPC" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        }
+      ]
+    },
+    {
+      "id": "admin-device-requires-admin-token",
+      "note": "Wie nach dem Notweg: fehlt admin_device, setzt ihn nur ein Held1-Beitritt mit dem Admin-Token. Ein Familien-Token lässt ihn leer und überschreibt einen aktiven Zeiger nicht.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNADMN" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "admin",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPB", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPB" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPC", "personId": "Held1" }
+          },
+          "expect": { "status": 200 }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPB" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPC" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        }
+      ]
+    },
+    {
+      "id": "admin-rejoin-sets-admin-device",
+      "note": "Altgerät ohne Schlüssel und ohne Zeiger. Join mit Admin-Token und neuem Schlüssel bleibt 403 key_unbound und setzt den Zeiger nicht. bind-key speichert den Schlüssel. Ein Re-Join nur mit dem Familien-Token lässt den Zeiger leer. Erst der Re-Join mit dem Admin-Token setzt admin_device. Leave gibt es nicht mehr und antwortet 404.",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPD", "personId": "Held1" }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPD", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPD" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "admin",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPD",
+              "personId": "Held1",
+              "deviceKey": "held1-legacy-rejoin-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 403, "body": { "code": "key_unbound" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPD" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/admin/device/bind-key",
+            "auth": "admin",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPD",
+              "deviceKey": "held1-legacy-rejoin-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPD", "bound": true } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPD",
+              "personId": "Held1",
+              "deviceKey": "held1-legacy-rejoin-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPD", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPD" }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/join",
+            "auth": "admin",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPD",
+              "personId": "Held1",
+              "deviceKey": "held1-legacy-rejoin-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 200, "body": { "deviceId": "01ADMNADMNADMNADMNADMNPAPD", "personId": "Held1" } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/device/leave",
+            "auth": "family",
+            "body": {
+              "deviceId": "01ADMNADMNADMNADMNADMNPAPD",
+              "deviceKey": "held1-legacy-rejoin-key-32-bytes!!"
+            }
+          },
+          "expect": { "status": 404, "body": { "code": "not_found" } }
+        }
+      ]
+    }
+  ]
+}

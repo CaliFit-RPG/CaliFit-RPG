@@ -1,0 +1,447 @@
+[
+  {
+    "name": "a-one-miss",
+    "start": {
+      "bonus": 30,
+      "weeksInRow": 0,
+      "shields": 0,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 15,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "b-second-miss",
+    "start": {
+      "bonus": 30,
+      "weeksInRow": 0,
+      "shields": 0,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 15,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 0,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "c-reset-then-half",
+    "start": {
+      "bonus": 30,
+      "weeksInRow": 0,
+      "shields": 0,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 15,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 18,
+          "weeksInRow": 1,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 9,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "d-twenty-seven",
+    "start": {
+      "bonus": 27,
+      "weeksInRow": 0,
+      "shields": 0,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 13,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "e-two-shields",
+    "start": {
+      "bonus": 30,
+      "weeksInRow": 0,
+      "shields": 2,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 30,
+          "weeksInRow": 0,
+          "shields": 1,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 30,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 15,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 0,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "f-one-shield",
+    "start": {
+      "bonus": 30,
+      "weeksInRow": 0,
+      "shields": 1,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 30,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 15,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 0,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "g-zero-then-met",
+    "start": {
+      "bonus": 30,
+      "weeksInRow": 0,
+      "shields": 0,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 15,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 0,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 3,
+          "weeksInRow": 1,
+          "shields": 0,
+          "strike": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "shield-keeps-strike",
+    "start": {
+      "bonus": 15,
+      "weeksInRow": 0,
+      "shields": 1,
+      "strike": true
+    },
+    "steps": [
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 15,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      },
+      {
+        "fulfilled": false,
+        "after": {
+          "bonus": 0,
+          "weeksInRow": 0,
+          "shields": 0,
+          "strike": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "every-fourth",
+    "start": {
+      "bonus": 0,
+      "weeksInRow": 0,
+      "shields": 0,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 3,
+          "weeksInRow": 1,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 6,
+          "weeksInRow": 2,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 9,
+          "weeksInRow": 3,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 12,
+          "weeksInRow": 4,
+          "shields": 1,
+          "strike": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "caps",
+    "start": {
+      "bonus": 30,
+      "weeksInRow": 3,
+      "shields": 2,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 30,
+          "weeksInRow": 4,
+          "shields": 2,
+          "strike": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "twelve-fulfilled",
+    "start": {
+      "bonus": 0,
+      "weeksInRow": 0,
+      "shields": 0,
+      "strike": false
+    },
+    "steps": [
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 3,
+          "weeksInRow": 1,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 6,
+          "weeksInRow": 2,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 9,
+          "weeksInRow": 3,
+          "shields": 0,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 12,
+          "weeksInRow": 4,
+          "shields": 1,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 15,
+          "weeksInRow": 5,
+          "shields": 1,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 18,
+          "weeksInRow": 6,
+          "shields": 1,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 21,
+          "weeksInRow": 7,
+          "shields": 1,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 24,
+          "weeksInRow": 8,
+          "shields": 2,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 27,
+          "weeksInRow": 9,
+          "shields": 2,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 30,
+          "weeksInRow": 10,
+          "shields": 2,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 30,
+          "weeksInRow": 11,
+          "shields": 2,
+          "strike": false
+        }
+      },
+      {
+        "fulfilled": true,
+        "after": {
+          "bonus": 30,
+          "weeksInRow": 12,
+          "shields": 2,
+          "strike": false
+        }
+      }
+    ]
+  }
+]

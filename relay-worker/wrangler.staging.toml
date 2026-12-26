@@ -1,0 +1,22 @@
+# Staging-Briefkasten. GOOGLE_LOGIN bleibt "off", bis der Tech Lead den Test schaltet.
+name = "califit-relay-staging"
+main = "src/index.ts"
+compatibility_date = "2026-08-22"
+
+# Vorlage. Echte Datenbank-IDs setzt nur die Deploy-Box.
+[[d1_databases]]
+binding = "DB"
+database_name = "califit-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+GOOGLE_CLIENT_ID = "__SET_BY_DEPLOY__"
+GOOGLE_LOGIN = "off"
+FAMILY_JOIN = "on"
+
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/v1/*"]

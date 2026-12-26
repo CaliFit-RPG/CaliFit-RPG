@@ -1,0 +1,1604 @@
+{
+  "decay": 0.9675317785238916,
+  "basis": [
+    {
+      "exercise": "PUSHUP",
+      "amount": 0,
+      "tenths": 0
+    },
+    {
+      "exercise": "PUSHUP",
+      "amount": 1,
+      "tenths": 20
+    },
+    {
+      "exercise": "PUSHUP",
+      "amount": 100,
+      "tenths": 2000
+    },
+    {
+      "exercise": "PUSHUP",
+      "amount": 200,
+      "tenths": 3000
+    },
+    {
+      "exercise": "PUSHUP",
+      "amount": 150,
+      "tenths": 2500
+    },
+    {
+      "exercise": "PUSHUP",
+      "amount": 1500,
+      "tenths": 8200
+    },
+    {
+      "exercise": "SQUAT",
+      "amount": 0,
+      "tenths": 0
+    },
+    {
+      "exercise": "SQUAT",
+      "amount": 1,
+      "tenths": 15
+    },
+    {
+      "exercise": "SQUAT",
+      "amount": 100,
+      "tenths": 1500
+    },
+    {
+      "exercise": "SQUAT",
+      "amount": 200,
+      "tenths": 2250
+    },
+    {
+      "exercise": "SQUAT",
+      "amount": 300,
+      "tenths": 2550
+    },
+    {
+      "exercise": "SQUAT",
+      "amount": 3000,
+      "tenths": 10650
+    },
+    {
+      "exercise": "SITUP",
+      "amount": 0,
+      "tenths": 0
+    },
+    {
+      "exercise": "SITUP",
+      "amount": 1,
+      "tenths": 15
+    },
+    {
+      "exercise": "SITUP",
+      "amount": 100,
+      "tenths": 1500
+    },
+    {
+      "exercise": "SITUP",
+      "amount": 200,
+      "tenths": 2250
+    },
+    {
+      "exercise": "SITUP",
+      "amount": 300,
+      "tenths": 2550
+    },
+    {
+      "exercise": "SITUP",
+      "amount": 3000,
+      "tenths": 10650
+    },
+    {
+      "exercise": "PLANK",
+      "amount": 0,
+      "tenths": 0
+    },
+    {
+      "exercise": "PLANK",
+      "amount": 1,
+      "tenths": 4
+    },
+    {
+      "exercise": "PLANK",
+      "amount": 300,
+      "tenths": 1200
+    },
+    {
+      "exercise": "PLANK",
+      "amount": 600,
+      "tenths": 1800
+    },
+    {
+      "exercise": "PLANK",
+      "amount": 900,
+      "tenths": 2040
+    },
+    {
+      "exercise": "PLANK",
+      "amount": 9000,
+      "tenths": 8520
+    },
+    {
+      "exercise": "JOG",
+      "amount": 0,
+      "tenths": 0
+    },
+    {
+      "exercise": "JOG",
+      "amount": 1,
+      "tenths": 60
+    },
+    {
+      "exercise": "JOG",
+      "amount": 60,
+      "tenths": 3600
+    },
+    {
+      "exercise": "JOG",
+      "amount": 120,
+      "tenths": 5400
+    },
+    {
+      "exercise": "JOG",
+      "amount": 120,
+      "tenths": 5400
+    },
+    {
+      "exercise": "JOG",
+      "amount": 600,
+      "tenths": 11160
+    }
+  ],
+  "awards": [
+    {
+      "basisTenths": 20000,
+      "bonusPercent": 30,
+      "poolTenths": 10000,
+      "cappedBasisTenths": 10000,
+      "afterSeriesTenths": 13000,
+      "recoveryTenths": 5000,
+      "totalTenths": 18000,
+      "poolRemainingTenths": 5000
+    },
+    {
+      "basisTenths": 0,
+      "bonusPercent": 0,
+      "poolTenths": 0,
+      "cappedBasisTenths": 0,
+      "afterSeriesTenths": 0,
+      "recoveryTenths": 0,
+      "totalTenths": 0,
+      "poolRemainingTenths": 0
+    },
+    {
+      "basisTenths": 10000,
+      "bonusPercent": 0,
+      "poolTenths": 0,
+      "cappedBasisTenths": 10000,
+      "afterSeriesTenths": 10000,
+      "recoveryTenths": 0,
+      "totalTenths": 10000,
+      "poolRemainingTenths": 0
+    },
+    {
+      "basisTenths": 9999,
+      "bonusPercent": 30,
+      "poolTenths": 100,
+      "cappedBasisTenths": 9999,
+      "afterSeriesTenths": 12998,
+      "recoveryTenths": 100,
+      "totalTenths": 13098,
+      "poolRemainingTenths": 0
+    },
+    {
+      "basisTenths": 2200,
+      "bonusPercent": 3,
+      "poolTenths": 150,
+      "cappedBasisTenths": 2200,
+      "afterSeriesTenths": 2266,
+      "recoveryTenths": 150,
+      "totalTenths": 2416,
+      "poolRemainingTenths": 0
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "wholeXp": 0,
+      "formulaWhole": 0
+    },
+    {
+      "level": 2,
+      "wholeXp": 29,
+      "formulaWhole": 29
+    },
+    {
+      "level": 3,
+      "wholeXp": 124,
+      "formulaWhole": 124
+    },
+    {
+      "level": 4,
+      "wholeXp": 294,
+      "formulaWhole": 294
+    },
+    {
+      "level": 5,
+      "wholeXp": 547,
+      "formulaWhole": 547
+    },
+    {
+      "level": 6,
+      "wholeXp": 888,
+      "formulaWhole": 888
+    },
+    {
+      "level": 7,
+      "wholeXp": 1321,
+      "formulaWhole": 1321
+    },
+    {
+      "level": 8,
+      "wholeXp": 1849,
+      "formulaWhole": 1849
+    },
+    {
+      "level": 9,
+      "wholeXp": 2475,
+      "formulaWhole": 2475
+    },
+    {
+      "level": 10,
+      "wholeXp": 3202,
+      "formulaWhole": 3202
+    },
+    {
+      "level": 11,
+      "wholeXp": 4032,
+      "formulaWhole": 4032
+    },
+    {
+      "level": 12,
+      "wholeXp": 4968,
+      "formulaWhole": 4968
+    },
+    {
+      "level": 13,
+      "wholeXp": 6013,
+      "formulaWhole": 6013
+    },
+    {
+      "level": 14,
+      "wholeXp": 7167,
+      "formulaWhole": 7167
+    },
+    {
+      "level": 15,
+      "wholeXp": 8433,
+      "formulaWhole": 8433
+    },
+    {
+      "level": 16,
+      "wholeXp": 9813,
+      "formulaWhole": 9813
+    },
+    {
+      "level": 17,
+      "wholeXp": 11308,
+      "formulaWhole": 11308
+    },
+    {
+      "level": 18,
+      "wholeXp": 12920,
+      "formulaWhole": 12920
+    },
+    {
+      "level": 19,
+      "wholeXp": 14651,
+      "formulaWhole": 14651
+    },
+    {
+      "level": 20,
+      "wholeXp": 16503,
+      "formulaWhole": 16503
+    },
+    {
+      "level": 21,
+      "wholeXp": 18477,
+      "formulaWhole": 18477
+    },
+    {
+      "level": 22,
+      "wholeXp": 20574,
+      "formulaWhole": 20574
+    },
+    {
+      "level": 23,
+      "wholeXp": 22797,
+      "formulaWhole": 22797
+    },
+    {
+      "level": 24,
+      "wholeXp": 25146,
+      "formulaWhole": 25146
+    },
+    {
+      "level": 25,
+      "wholeXp": 27624,
+      "formulaWhole": 27624
+    },
+    {
+      "level": 26,
+      "wholeXp": 30231,
+      "formulaWhole": 30231
+    },
+    {
+      "level": 27,
+      "wholeXp": 32970,
+      "formulaWhole": 32970
+    },
+    {
+      "level": 28,
+      "wholeXp": 35843,
+      "formulaWhole": 35843
+    },
+    {
+      "level": 29,
+      "wholeXp": 38850,
+      "formulaWhole": 38850
+    },
+    {
+      "level": 30,
+      "wholeXp": 41993,
+      "formulaWhole": 41993
+    },
+    {
+      "level": 31,
+      "wholeXp": 45276,
+      "formulaWhole": 45276
+    },
+    {
+      "level": 32,
+      "wholeXp": 48698,
+      "formulaWhole": 48698
+    },
+    {
+      "level": 33,
+      "wholeXp": 52263,
+      "formulaWhole": 52263
+    },
+    {
+      "level": 34,
+      "wholeXp": 55972,
+      "formulaWhole": 55972
+    },
+    {
+      "level": 35,
+      "wholeXp": 59828,
+      "formulaWhole": 59828
+    },
+    {
+      "level": 36,
+      "wholeXp": 63832,
+      "formulaWhole": 63832
+    },
+    {
+      "level": 37,
+      "wholeXp": 67988,
+      "formulaWhole": 67988
+    },
+    {
+      "level": 38,
+      "wholeXp": 72298,
+      "formulaWhole": 72298
+    },
+    {
+      "level": 39,
+      "wholeXp": 76765,
+      "formulaWhole": 76765
+    },
+    {
+      "level": 40,
+      "wholeXp": 81392,
+      "formulaWhole": 81392
+    },
+    {
+      "level": 41,
+      "wholeXp": 86182,
+      "formulaWhole": 86182
+    },
+    {
+      "level": 42,
+      "wholeXp": 91139,
+      "formulaWhole": 91139
+    },
+    {
+      "level": 43,
+      "wholeXp": 96267,
+      "formulaWhole": 96267
+    },
+    {
+      "level": 44,
+      "wholeXp": 101570,
+      "formulaWhole": 101570
+    },
+    {
+      "level": 45,
+      "wholeXp": 107053,
+      "formulaWhole": 107053
+    },
+    {
+      "level": 46,
+      "wholeXp": 112721,
+      "formulaWhole": 112721
+    },
+    {
+      "level": 47,
+      "wholeXp": 118579,
+      "formulaWhole": 118579
+    },
+    {
+      "level": 48,
+      "wholeXp": 124633,
+      "formulaWhole": 124633
+    },
+    {
+      "level": 49,
+      "wholeXp": 130891,
+      "formulaWhole": 130891
+    },
+    {
+      "level": 50,
+      "wholeXp": 137359,
+      "formulaWhole": 137359
+    },
+    {
+      "level": 51,
+      "wholeXp": 144046,
+      "formulaWhole": 144046
+    },
+    {
+      "level": 52,
+      "wholeXp": 150960,
+      "formulaWhole": 150960
+    },
+    {
+      "level": 53,
+      "wholeXp": 158113,
+      "formulaWhole": 158113
+    },
+    {
+      "level": 54,
+      "wholeXp": 165513,
+      "formulaWhole": 165513
+    },
+    {
+      "level": 55,
+      "wholeXp": 173175,
+      "formulaWhole": 173175
+    },
+    {
+      "level": 56,
+      "wholeXp": 181110,
+      "formulaWhole": 181110
+    },
+    {
+      "level": 57,
+      "wholeXp": 189334,
+      "formulaWhole": 189334
+    },
+    {
+      "level": 58,
+      "wholeXp": 197863,
+      "formulaWhole": 197863
+    },
+    {
+      "level": 59,
+      "wholeXp": 206715,
+      "formulaWhole": 206715
+    },
+    {
+      "level": 60,
+      "wholeXp": 215911,
+      "formulaWhole": 215911
+    },
+    {
+      "level": 61,
+      "wholeXp": 225472,
+      "formulaWhole": 225472
+    },
+    {
+      "level": 62,
+      "wholeXp": 235424,
+      "formulaWhole": 235424
+    },
+    {
+      "level": 63,
+      "wholeXp": 245793,
+      "formulaWhole": 245793
+    },
+    {
+      "level": 64,
+      "wholeXp": 256610,
+      "formulaWhole": 256610
+    },
+    {
+      "level": 65,
+      "wholeXp": 267909,
+      "formulaWhole": 267909
+    },
+    {
+      "level": 66,
+      "wholeXp": 279728,
+      "formulaWhole": 279728
+    },
+    {
+      "level": 67,
+      "wholeXp": 292107,
+      "formulaWhole": 292107
+    },
+    {
+      "level": 68,
+      "wholeXp": 305094,
+      "formulaWhole": 305094
+    },
+    {
+      "level": 69,
+      "wholeXp": 318739,
+      "formulaWhole": 318739
+    },
+    {
+      "level": 70,
+      "wholeXp": 333099,
+      "formulaWhole": 333099
+    },
+    {
+      "level": 71,
+      "wholeXp": 348238,
+      "formulaWhole": 348238
+    },
+    {
+      "level": 72,
+      "wholeXp": 364225,
+      "formulaWhole": 364225
+    },
+    {
+      "level": 73,
+      "wholeXp": 381140,
+      "formulaWhole": 381140
+    },
+    {
+      "level": 74,
+      "wholeXp": 399068,
+      "formulaWhole": 399068
+    },
+    {
+      "level": 75,
+      "wholeXp": 418107,
+      "formulaWhole": 418107
+    },
+    {
+      "level": 76,
+      "wholeXp": 438363,
+      "formulaWhole": 438363
+    },
+    {
+      "level": 77,
+      "wholeXp": 459956,
+      "formulaWhole": 459956
+    },
+    {
+      "level": 78,
+      "wholeXp": 483017,
+      "formulaWhole": 483017
+    },
+    {
+      "level": 79,
+      "wholeXp": 507694,
+      "formulaWhole": 507694
+    },
+    {
+      "level": 80,
+      "wholeXp": 534151,
+      "formulaWhole": 534151
+    },
+    {
+      "level": 81,
+      "wholeXp": 562568,
+      "formulaWhole": 562568
+    },
+    {
+      "level": 82,
+      "wholeXp": 593149,
+      "formulaWhole": 593149
+    },
+    {
+      "level": 83,
+      "wholeXp": 626118,
+      "formulaWhole": 626118
+    },
+    {
+      "level": 84,
+      "wholeXp": 661724,
+      "formulaWhole": 661724
+    },
+    {
+      "level": 85,
+      "wholeXp": 700245,
+      "formulaWhole": 700245
+    },
+    {
+      "level": 86,
+      "wholeXp": 741990,
+      "formulaWhole": 741990
+    },
+    {
+      "level": 87,
+      "wholeXp": 787300,
+      "formulaWhole": 787300
+    },
+    {
+      "level": 88,
+      "wholeXp": 836558,
+      "formulaWhole": 836558
+    },
+    {
+      "level": 89,
+      "wholeXp": 890187,
+      "formulaWhole": 890187
+    },
+    {
+      "level": 90,
+      "wholeXp": 948659,
+      "formulaWhole": 948659
+    },
+    {
+      "level": 91,
+      "wholeXp": 1012497,
+      "formulaWhole": 1012497
+    },
+    {
+      "level": 92,
+      "wholeXp": 1082283,
+      "formulaWhole": 1082283
+    },
+    {
+      "level": 93,
+      "wholeXp": 1158665,
+      "formulaWhole": 1158665
+    },
+    {
+      "level": 94,
+      "wholeXp": 1242363,
+      "formulaWhole": 1242363
+    },
+    {
+      "level": 95,
+      "wholeXp": 1334176,
+      "formulaWhole": 1334176
+    },
+    {
+      "level": 96,
+      "wholeXp": 1434995,
+      "formulaWhole": 1434995
+    },
+    {
+      "level": 97,
+      "wholeXp": 1545808,
+      "formulaWhole": 1545808
+    },
+    {
+      "level": 98,
+      "wholeXp": 1667715,
+      "formulaWhole": 1667715
+    },
+    {
+      "level": 99,
+      "wholeXp": 1801939,
+      "formulaWhole": 1801939
+    }
+  ],
+  "levelProbes": [
+    {
+      "tenths": 0,
+      "level": 1
+    },
+    {
+      "tenths": 289,
+      "level": 1
+    },
+    {
+      "tenths": 290,
+      "level": 2
+    },
+    {
+      "tenths": 18019390,
+      "level": 99
+    },
+    {
+      "tenths": 18019400,
+      "level": 99
+    }
+  ],
+  "thresholds": [
+    {
+      "level": 1,
+      "tenths": 220,
+      "days": 2,
+      "poolCapTenths": 2200,
+      "maxPoolGrowthXp": 35,
+      "gainPerEmptyDayTenths": 50
+    },
+    {
+      "level": 2,
+      "tenths": 240,
+      "days": 2,
+      "poolCapTenths": 2400,
+      "maxPoolGrowthXp": 42,
+      "gainPerEmptyDayTenths": 60
+    },
+    {
+      "level": 3,
+      "tenths": 260,
+      "days": 2,
+      "poolCapTenths": 2600,
+      "maxPoolGrowthXp": 42,
+      "gainPerEmptyDayTenths": 60
+    },
+    {
+      "level": 4,
+      "tenths": 280,
+      "days": 2,
+      "poolCapTenths": 2800,
+      "maxPoolGrowthXp": 49,
+      "gainPerEmptyDayTenths": 70
+    },
+    {
+      "level": 5,
+      "tenths": 300,
+      "days": 2,
+      "poolCapTenths": 3000,
+      "maxPoolGrowthXp": 49,
+      "gainPerEmptyDayTenths": 70
+    },
+    {
+      "level": 6,
+      "tenths": 320,
+      "days": 2,
+      "poolCapTenths": 3200,
+      "maxPoolGrowthXp": 56,
+      "gainPerEmptyDayTenths": 80
+    },
+    {
+      "level": 7,
+      "tenths": 340,
+      "days": 2,
+      "poolCapTenths": 3400,
+      "maxPoolGrowthXp": 56,
+      "gainPerEmptyDayTenths": 80
+    },
+    {
+      "level": 8,
+      "tenths": 360,
+      "days": 2,
+      "poolCapTenths": 3600,
+      "maxPoolGrowthXp": 63,
+      "gainPerEmptyDayTenths": 90
+    },
+    {
+      "level": 9,
+      "tenths": 380,
+      "days": 2,
+      "poolCapTenths": 3800,
+      "maxPoolGrowthXp": 63,
+      "gainPerEmptyDayTenths": 90
+    },
+    {
+      "level": 10,
+      "tenths": 400,
+      "days": 3,
+      "poolCapTenths": 4000,
+      "maxPoolGrowthXp": 70,
+      "gainPerEmptyDayTenths": 100
+    },
+    {
+      "level": 11,
+      "tenths": 420,
+      "days": 3,
+      "poolCapTenths": 4200,
+      "maxPoolGrowthXp": 70,
+      "gainPerEmptyDayTenths": 100
+    },
+    {
+      "level": 12,
+      "tenths": 440,
+      "days": 3,
+      "poolCapTenths": 4400,
+      "maxPoolGrowthXp": 77,
+      "gainPerEmptyDayTenths": 110
+    },
+    {
+      "level": 13,
+      "tenths": 460,
+      "days": 3,
+      "poolCapTenths": 4600,
+      "maxPoolGrowthXp": 77,
+      "gainPerEmptyDayTenths": 110
+    },
+    {
+      "level": 14,
+      "tenths": 480,
+      "days": 3,
+      "poolCapTenths": 4800,
+      "maxPoolGrowthXp": 84,
+      "gainPerEmptyDayTenths": 120
+    },
+    {
+      "level": 15,
+      "tenths": 500,
+      "days": 3,
+      "poolCapTenths": 5000,
+      "maxPoolGrowthXp": 84,
+      "gainPerEmptyDayTenths": 120
+    },
+    {
+      "level": 16,
+      "tenths": 520,
+      "days": 3,
+      "poolCapTenths": 5200,
+      "maxPoolGrowthXp": 91,
+      "gainPerEmptyDayTenths": 130
+    },
+    {
+      "level": 17,
+      "tenths": 540,
+      "days": 3,
+      "poolCapTenths": 5400,
+      "maxPoolGrowthXp": 91,
+      "gainPerEmptyDayTenths": 130
+    },
+    {
+      "level": 18,
+      "tenths": 560,
+      "days": 3,
+      "poolCapTenths": 5600,
+      "maxPoolGrowthXp": 98,
+      "gainPerEmptyDayTenths": 140
+    },
+    {
+      "level": 19,
+      "tenths": 580,
+      "days": 3,
+      "poolCapTenths": 5800,
+      "maxPoolGrowthXp": 98,
+      "gainPerEmptyDayTenths": 140
+    },
+    {
+      "level": 20,
+      "tenths": 600,
+      "days": 3,
+      "poolCapTenths": 6000,
+      "maxPoolGrowthXp": 105,
+      "gainPerEmptyDayTenths": 150
+    },
+    {
+      "level": 21,
+      "tenths": 620,
+      "days": 3,
+      "poolCapTenths": 6200,
+      "maxPoolGrowthXp": 105,
+      "gainPerEmptyDayTenths": 150
+    },
+    {
+      "level": 22,
+      "tenths": 640,
+      "days": 3,
+      "poolCapTenths": 6400,
+      "maxPoolGrowthXp": 112,
+      "gainPerEmptyDayTenths": 160
+    },
+    {
+      "level": 23,
+      "tenths": 660,
+      "days": 3,
+      "poolCapTenths": 6600,
+      "maxPoolGrowthXp": 112,
+      "gainPerEmptyDayTenths": 160
+    },
+    {
+      "level": 24,
+      "tenths": 680,
+      "days": 3,
+      "poolCapTenths": 6800,
+      "maxPoolGrowthXp": 119,
+      "gainPerEmptyDayTenths": 170
+    },
+    {
+      "level": 25,
+      "tenths": 700,
+      "days": 3,
+      "poolCapTenths": 7000,
+      "maxPoolGrowthXp": 119,
+      "gainPerEmptyDayTenths": 170
+    },
+    {
+      "level": 26,
+      "tenths": 720,
+      "days": 3,
+      "poolCapTenths": 7200,
+      "maxPoolGrowthXp": 126,
+      "gainPerEmptyDayTenths": 180
+    },
+    {
+      "level": 27,
+      "tenths": 740,
+      "days": 3,
+      "poolCapTenths": 7400,
+      "maxPoolGrowthXp": 126,
+      "gainPerEmptyDayTenths": 180
+    },
+    {
+      "level": 28,
+      "tenths": 760,
+      "days": 3,
+      "poolCapTenths": 7600,
+      "maxPoolGrowthXp": 133,
+      "gainPerEmptyDayTenths": 190
+    },
+    {
+      "level": 29,
+      "tenths": 780,
+      "days": 3,
+      "poolCapTenths": 7800,
+      "maxPoolGrowthXp": 133,
+      "gainPerEmptyDayTenths": 190
+    },
+    {
+      "level": 30,
+      "tenths": 800,
+      "days": 3,
+      "poolCapTenths": 8000,
+      "maxPoolGrowthXp": 140,
+      "gainPerEmptyDayTenths": 200
+    },
+    {
+      "level": 31,
+      "tenths": 820,
+      "days": 3,
+      "poolCapTenths": 8200,
+      "maxPoolGrowthXp": 140,
+      "gainPerEmptyDayTenths": 200
+    },
+    {
+      "level": 32,
+      "tenths": 840,
+      "days": 3,
+      "poolCapTenths": 8400,
+      "maxPoolGrowthXp": 147,
+      "gainPerEmptyDayTenths": 210
+    },
+    {
+      "level": 33,
+      "tenths": 860,
+      "days": 3,
+      "poolCapTenths": 8600,
+      "maxPoolGrowthXp": 147,
+      "gainPerEmptyDayTenths": 210
+    },
+    {
+      "level": 34,
+      "tenths": 880,
+      "days": 3,
+      "poolCapTenths": 8800,
+      "maxPoolGrowthXp": 154,
+      "gainPerEmptyDayTenths": 220
+    },
+    {
+      "level": 35,
+      "tenths": 900,
+      "days": 4,
+      "poolCapTenths": 9000,
+      "maxPoolGrowthXp": 154,
+      "gainPerEmptyDayTenths": 220
+    },
+    {
+      "level": 36,
+      "tenths": 920,
+      "days": 4,
+      "poolCapTenths": 9200,
+      "maxPoolGrowthXp": 161,
+      "gainPerEmptyDayTenths": 230
+    },
+    {
+      "level": 37,
+      "tenths": 940,
+      "days": 4,
+      "poolCapTenths": 9400,
+      "maxPoolGrowthXp": 161,
+      "gainPerEmptyDayTenths": 230
+    },
+    {
+      "level": 38,
+      "tenths": 960,
+      "days": 4,
+      "poolCapTenths": 9600,
+      "maxPoolGrowthXp": 168,
+      "gainPerEmptyDayTenths": 240
+    },
+    {
+      "level": 39,
+      "tenths": 980,
+      "days": 4,
+      "poolCapTenths": 9800,
+      "maxPoolGrowthXp": 168,
+      "gainPerEmptyDayTenths": 240
+    },
+    {
+      "level": 40,
+      "tenths": 1000,
+      "days": 4,
+      "poolCapTenths": 10000,
+      "maxPoolGrowthXp": 175,
+      "gainPerEmptyDayTenths": 250
+    },
+    {
+      "level": 41,
+      "tenths": 1020,
+      "days": 4,
+      "poolCapTenths": 10200,
+      "maxPoolGrowthXp": 175,
+      "gainPerEmptyDayTenths": 250
+    },
+    {
+      "level": 42,
+      "tenths": 1040,
+      "days": 4,
+      "poolCapTenths": 10400,
+      "maxPoolGrowthXp": 182,
+      "gainPerEmptyDayTenths": 260
+    },
+    {
+      "level": 43,
+      "tenths": 1060,
+      "days": 4,
+      "poolCapTenths": 10600,
+      "maxPoolGrowthXp": 182,
+      "gainPerEmptyDayTenths": 260
+    },
+    {
+      "level": 44,
+      "tenths": 1080,
+      "days": 4,
+      "poolCapTenths": 10800,
+      "maxPoolGrowthXp": 189,
+      "gainPerEmptyDayTenths": 270
+    },
+    {
+      "level": 45,
+      "tenths": 1100,
+      "days": 4,
+      "poolCapTenths": 11000,
+      "maxPoolGrowthXp": 189,
+      "gainPerEmptyDayTenths": 270
+    },
+    {
+      "level": 46,
+      "tenths": 1120,
+      "days": 4,
+      "poolCapTenths": 11200,
+      "maxPoolGrowthXp": 196,
+      "gainPerEmptyDayTenths": 280
+    },
+    {
+      "level": 47,
+      "tenths": 1140,
+      "days": 4,
+      "poolCapTenths": 11400,
+      "maxPoolGrowthXp": 196,
+      "gainPerEmptyDayTenths": 280
+    },
+    {
+      "level": 48,
+      "tenths": 1160,
+      "days": 4,
+      "poolCapTenths": 11600,
+      "maxPoolGrowthXp": 203,
+      "gainPerEmptyDayTenths": 290
+    },
+    {
+      "level": 49,
+      "tenths": 1180,
+      "days": 4,
+      "poolCapTenths": 11800,
+      "maxPoolGrowthXp": 203,
+      "gainPerEmptyDayTenths": 290
+    },
+    {
+      "level": 50,
+      "tenths": 1200,
+      "days": 4,
+      "poolCapTenths": 12000,
+      "maxPoolGrowthXp": 210,
+      "gainPerEmptyDayTenths": 300
+    },
+    {
+      "level": 51,
+      "tenths": 1220,
+      "days": 4,
+      "poolCapTenths": 12200,
+      "maxPoolGrowthXp": 210,
+      "gainPerEmptyDayTenths": 300
+    },
+    {
+      "level": 52,
+      "tenths": 1240,
+      "days": 4,
+      "poolCapTenths": 12400,
+      "maxPoolGrowthXp": 217,
+      "gainPerEmptyDayTenths": 310
+    },
+    {
+      "level": 53,
+      "tenths": 1260,
+      "days": 4,
+      "poolCapTenths": 12600,
+      "maxPoolGrowthXp": 217,
+      "gainPerEmptyDayTenths": 310
+    },
+    {
+      "level": 54,
+      "tenths": 1280,
+      "days": 4,
+      "poolCapTenths": 12800,
+      "maxPoolGrowthXp": 224,
+      "gainPerEmptyDayTenths": 320
+    },
+    {
+      "level": 55,
+      "tenths": 1300,
+      "days": 4,
+      "poolCapTenths": 13000,
+      "maxPoolGrowthXp": 224,
+      "gainPerEmptyDayTenths": 320
+    },
+    {
+      "level": 56,
+      "tenths": 1320,
+      "days": 4,
+      "poolCapTenths": 13200,
+      "maxPoolGrowthXp": 231,
+      "gainPerEmptyDayTenths": 330
+    },
+    {
+      "level": 57,
+      "tenths": 1340,
+      "days": 4,
+      "poolCapTenths": 13400,
+      "maxPoolGrowthXp": 231,
+      "gainPerEmptyDayTenths": 330
+    },
+    {
+      "level": 58,
+      "tenths": 1360,
+      "days": 4,
+      "poolCapTenths": 13600,
+      "maxPoolGrowthXp": 238,
+      "gainPerEmptyDayTenths": 340
+    },
+    {
+      "level": 59,
+      "tenths": 1380,
+      "days": 4,
+      "poolCapTenths": 13800,
+      "maxPoolGrowthXp": 238,
+      "gainPerEmptyDayTenths": 340
+    },
+    {
+      "level": 60,
+      "tenths": 1400,
+      "days": 5,
+      "poolCapTenths": 14000,
+      "maxPoolGrowthXp": 245,
+      "gainPerEmptyDayTenths": 350
+    },
+    {
+      "level": 61,
+      "tenths": 1420,
+      "days": 5,
+      "poolCapTenths": 14200,
+      "maxPoolGrowthXp": 245,
+      "gainPerEmptyDayTenths": 350
+    },
+    {
+      "level": 62,
+      "tenths": 1440,
+      "days": 5,
+      "poolCapTenths": 14400,
+      "maxPoolGrowthXp": 252,
+      "gainPerEmptyDayTenths": 360
+    },
+    {
+      "level": 63,
+      "tenths": 1460,
+      "days": 5,
+      "poolCapTenths": 14600,
+      "maxPoolGrowthXp": 252,
+      "gainPerEmptyDayTenths": 360
+    },
+    {
+      "level": 64,
+      "tenths": 1480,
+      "days": 5,
+      "poolCapTenths": 14800,
+      "maxPoolGrowthXp": 259,
+      "gainPerEmptyDayTenths": 370
+    },
+    {
+      "level": 65,
+      "tenths": 1500,
+      "days": 5,
+      "poolCapTenths": 15000,
+      "maxPoolGrowthXp": 259,
+      "gainPerEmptyDayTenths": 370
+    },
+    {
+      "level": 66,
+      "tenths": 1520,
+      "days": 5,
+      "poolCapTenths": 15200,
+      "maxPoolGrowthXp": 266,
+      "gainPerEmptyDayTenths": 380
+    },
+    {
+      "level": 67,
+      "tenths": 1540,
+      "days": 5,
+      "poolCapTenths": 15400,
+      "maxPoolGrowthXp": 266,
+      "gainPerEmptyDayTenths": 380
+    },
+    {
+      "level": 68,
+      "tenths": 1560,
+      "days": 5,
+      "poolCapTenths": 15600,
+      "maxPoolGrowthXp": 273,
+      "gainPerEmptyDayTenths": 390
+    },
+    {
+      "level": 69,
+      "tenths": 1580,
+      "days": 5,
+      "poolCapTenths": 15800,
+      "maxPoolGrowthXp": 273,
+      "gainPerEmptyDayTenths": 390
+    },
+    {
+      "level": 70,
+      "tenths": 1600,
+      "days": 5,
+      "poolCapTenths": 16000,
+      "maxPoolGrowthXp": 280,
+      "gainPerEmptyDayTenths": 400
+    },
+    {
+      "level": 71,
+      "tenths": 1620,
+      "days": 5,
+      "poolCapTenths": 16200,
+      "maxPoolGrowthXp": 280,
+      "gainPerEmptyDayTenths": 400
+    },
+    {
+      "level": 72,
+      "tenths": 1640,
+      "days": 5,
+      "poolCapTenths": 16400,
+      "maxPoolGrowthXp": 287,
+      "gainPerEmptyDayTenths": 410
+    },
+    {
+      "level": 73,
+      "tenths": 1660,
+      "days": 5,
+      "poolCapTenths": 16600,
+      "maxPoolGrowthXp": 287,
+      "gainPerEmptyDayTenths": 410
+    },
+    {
+      "level": 74,
+      "tenths": 1680,
+      "days": 5,
+      "poolCapTenths": 16800,
+      "maxPoolGrowthXp": 294,
+      "gainPerEmptyDayTenths": 420
+    },
+    {
+      "level": 75,
+      "tenths": 1700,
+      "days": 5,
+      "poolCapTenths": 17000,
+      "maxPoolGrowthXp": 294,
+      "gainPerEmptyDayTenths": 420
+    },
+    {
+      "level": 76,
+      "tenths": 1720,
+      "days": 5,
+      "poolCapTenths": 17200,
+      "maxPoolGrowthXp": 301,
+      "gainPerEmptyDayTenths": 430
+    },
+    {
+      "level": 77,
+      "tenths": 1740,
+      "days": 5,
+      "poolCapTenths": 17400,
+      "maxPoolGrowthXp": 301,
+      "gainPerEmptyDayTenths": 430
+    },
+    {
+      "level": 78,
+      "tenths": 1760,
+      "days": 5,
+      "poolCapTenths": 17600,
+      "maxPoolGrowthXp": 308,
+      "gainPerEmptyDayTenths": 440
+    },
+    {
+      "level": 79,
+      "tenths": 1780,
+      "days": 5,
+      "poolCapTenths": 17800,
+      "maxPoolGrowthXp": 308,
+      "gainPerEmptyDayTenths": 440
+    },
+    {
+      "level": 80,
+      "tenths": 1800,
+      "days": 5,
+      "poolCapTenths": 18000,
+      "maxPoolGrowthXp": 315,
+      "gainPerEmptyDayTenths": 450
+    },
+    {
+      "level": 81,
+      "tenths": 1820,
+      "days": 5,
+      "poolCapTenths": 18200,
+      "maxPoolGrowthXp": 315,
+      "gainPerEmptyDayTenths": 450
+    },
+    {
+      "level": 82,
+      "tenths": 1840,
+      "days": 5,
+      "poolCapTenths": 18400,
+      "maxPoolGrowthXp": 322,
+      "gainPerEmptyDayTenths": 460
+    },
+    {
+      "level": 83,
+      "tenths": 1860,
+      "days": 5,
+      "poolCapTenths": 18600,
+      "maxPoolGrowthXp": 322,
+      "gainPerEmptyDayTenths": 460
+    },
+    {
+      "level": 84,
+      "tenths": 1880,
+      "days": 5,
+      "poolCapTenths": 18800,
+      "maxPoolGrowthXp": 329,
+      "gainPerEmptyDayTenths": 470
+    },
+    {
+      "level": 85,
+      "tenths": 1900,
+      "days": 6,
+      "poolCapTenths": 19000,
+      "maxPoolGrowthXp": 329,
+      "gainPerEmptyDayTenths": 470
+    },
+    {
+      "level": 86,
+      "tenths": 1920,
+      "days": 6,
+      "poolCapTenths": 19200,
+      "maxPoolGrowthXp": 336,
+      "gainPerEmptyDayTenths": 480
+    },
+    {
+      "level": 87,
+      "tenths": 1940,
+      "days": 6,
+      "poolCapTenths": 19400,
+      "maxPoolGrowthXp": 336,
+      "gainPerEmptyDayTenths": 480
+    },
+    {
+      "level": 88,
+      "tenths": 1960,
+      "days": 6,
+      "poolCapTenths": 19600,
+      "maxPoolGrowthXp": 343,
+      "gainPerEmptyDayTenths": 490
+    },
+    {
+      "level": 89,
+      "tenths": 1980,
+      "days": 6,
+      "poolCapTenths": 19800,
+      "maxPoolGrowthXp": 343,
+      "gainPerEmptyDayTenths": 490
+    },
+    {
+      "level": 90,
+      "tenths": 2000,
+      "days": 6,
+      "poolCapTenths": 20000,
+      "maxPoolGrowthXp": 350,
+      "gainPerEmptyDayTenths": 500
+    },
+    {
+      "level": 91,
+      "tenths": 2020,
+      "days": 6,
+      "poolCapTenths": 20200,
+      "maxPoolGrowthXp": 350,
+      "gainPerEmptyDayTenths": 500
+    },
+    {
+      "level": 92,
+      "tenths": 2040,
+      "days": 6,
+      "poolCapTenths": 20400,
+      "maxPoolGrowthXp": 357,
+      "gainPerEmptyDayTenths": 510
+    },
+    {
+      "level": 93,
+      "tenths": 2060,
+      "days": 6,
+      "poolCapTenths": 20600,
+      "maxPoolGrowthXp": 357,
+      "gainPerEmptyDayTenths": 510
+    },
+    {
+      "level": 94,
+      "tenths": 2080,
+      "days": 6,
+      "poolCapTenths": 20800,
+      "maxPoolGrowthXp": 364,
+      "gainPerEmptyDayTenths": 520
+    },
+    {
+      "level": 95,
+      "tenths": 2100,
+      "days": 6,
+      "poolCapTenths": 21000,
+      "maxPoolGrowthXp": 364,
+      "gainPerEmptyDayTenths": 520
+    },
+    {
+      "level": 96,
+      "tenths": 2120,
+      "days": 6,
+      "poolCapTenths": 21200,
+      "maxPoolGrowthXp": 371,
+      "gainPerEmptyDayTenths": 530
+    },
+    {
+      "level": 97,
+      "tenths": 2140,
+      "days": 6,
+      "poolCapTenths": 21400,
+      "maxPoolGrowthXp": 371,
+      "gainPerEmptyDayTenths": 530
+    },
+    {
+      "level": 98,
+      "tenths": 2160,
+      "days": 6,
+      "poolCapTenths": 21600,
+      "maxPoolGrowthXp": 378,
+      "gainPerEmptyDayTenths": 540
+    },
+    {
+      "level": 99,
+      "tenths": 2180,
+      "days": 6,
+      "poolCapTenths": 21800,
+      "maxPoolGrowthXp": 378,
+      "gainPerEmptyDayTenths": 540
+    }
+  ],
+  "bases": [
+    {
+      "lifetimeBasisTenths": 0,
+      "base": 5
+    },
+    {
+      "lifetimeBasisTenths": 146000,
+      "base": 29
+    },
+    {
+      "lifetimeBasisTenths": 146000,
+      "base": 29
+    }
+  ],
+  "forms": [
+    {
+      "name": "equilibrium",
+      "steps": [
+        {
+          "gain": 40.0,
+          "times": 4000
+        }
+      ],
+      "repeat": 1,
+      "recordLastPositive": false,
+      "storage": 1231.9738557109981,
+      "form": 11,
+      "base": 29
+    },
+    {
+      "name": "rest-three-weeks",
+      "steps": [
+        {
+          "gain": 40.0,
+          "times": 4000
+        },
+        {
+          "gain": 0.0,
+          "times": 21
+        }
+      ],
+      "repeat": 1,
+      "recordLastPositive": false,
+      "storage": 615.9869278554985,
+      "form": 7,
+      "base": 29
+    },
+    {
+      "name": "rest-six-weeks",
+      "steps": [
+        {
+          "gain": 40.0,
+          "times": 4000
+        },
+        {
+          "gain": 0.0,
+          "times": 42
+        }
+      ],
+      "repeat": 1,
+      "recordLastPositive": false,
+      "storage": 307.99346392774913,
+      "form": 5,
+      "base": 29
+    },
+    {
+      "name": "every-fourth",
+      "steps": [
+        {
+          "gain": 40.0,
+          "times": 1
+        },
+        {
+          "gain": 0.0,
+          "times": 3
+        }
+      ],
+      "repeat": 200,
+      "recordLastPositive": true,
+      "storage": 323.405924229168,
+      "form": 5,
+      "base": 5
+    }
+  ]
+}

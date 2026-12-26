@@ -1,0 +1,65 @@
+body {
+  margin: 0;
+  background: #efe1c4;
+  color: #2b1d12;
+  font-family: sans-serif;
+}
+
+.monster-sheet {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 16px;
+  overflow-x: hidden;
+}
+
+.monster-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.monster-pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  align-items: flex-end;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  background: #fff8e8;
+  border: 3px solid #2b1d12;
+  border-radius: 12px;
+}
+
+@media (max-width: 520px) {
+  .monster-sheet {
+    padding: 10px;
+  }
+
+  .monster-fig {
+    max-width: 100%;
+  }
+}
+
+.monster-pair b {
+  align-self: center;
+}
+
+.monster-fig {
+  position: relative;
+}
+
+.monster-fig i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-style: normal;
+  font-size: 11px;
+}
+
+.monster-fig div,
+.monster-fig svg {
+  width: 100%;
+  height: 100%;
+}

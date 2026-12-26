@@ -1,0 +1,60 @@
+# Automatischer Update-Sync für eigene Familien-Kopien (Cloudflare-Klone & GitHub-Forks).
+# Funktioniert ohne zusätzliche Einstellungen: holt Updates direkt aus dem öffentlichen CaliFit-RPG-Repo
+# und behält dabei eure lokale `wrangler.jsonc` sowie euren gesamten Spielstand vollständig bei.
+name: Sync Upstream
+
+on:
+  schedule:
+    # Einmal täglich um 04:00 UTC (05:00/06:00 Uhr MEZ/MESZ)
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.repository != 'CaliFit-RPG/CaliFit-RPG'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Merge upstream main while preserving local wrangler.jsonc
+        env:
+          UPSTREAM_URL: ${{ vars.UPSTREAM_URL || 'https://github.com/CaliFit-RPG/CaliFit-RPG.git' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "${UPSTREAM_URL}"
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Bereits aktuell."
+            exit 0
+          fi
+          cp wrangler.jsonc /tmp/local-wrangler.jsonc
+          merge_rc=0
+          git merge --no-edit --no-commit --allow-unrelated-histories -X theirs upstream/main || merge_rc=$?
+          if [ "$merge_rc" -ne 0 ] && ! git ls-files -u | grep -q .; then
+            echo "Merge fehlgeschlagen (Exit ${merge_rc})."
+            exit "$merge_rc"
+          fi
+          cp /tmp/local-wrangler.jsonc wrangler.jsonc
+          git add wrangler.jsonc
+          # GITHUB_TOKEN darf keine Workflow-Dateien überschreiben; vorhandene Workflows beibehalten.
+          if git diff --cached --name-only | grep -q '^\.github/workflows/'; then
+            git checkout HEAD -- .github/workflows 2>/dev/null || true
+          fi
+          if git ls-files -u | grep -q .; then
+            echo "Bitte Konflikte manuell prüfen."
+            git merge --abort
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "Keine neuen Änderungen."
+            exit 0
+          fi
+          git commit -m "chore: upstream updates übernehmen (lokale wrangler.jsonc erhalten)"
+          git push origin HEAD:main

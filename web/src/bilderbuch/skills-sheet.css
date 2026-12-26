@@ -1,0 +1,89 @@
+body {
+  margin: 0;
+  background: #efe1c4;
+  color: #2b1d12;
+}
+
+.skill-sheet {
+  --ink: #2a2118;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.skill-sheet h1 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.skill-slots,
+.skill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-slots {
+  margin-bottom: 16px;
+}
+
+.skill-slot,
+.skill-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 88px;
+  min-width: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.skill-slot b,
+.skill-card b {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.skill-face {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: #fff8e8;
+  box-shadow: 0 4px 0 var(--ink);
+  overflow: hidden;
+}
+
+.skill-slot.is-empty .skill-face {
+  background: #efe6d4;
+}
+
+.skill-face svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.skill-gold {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.skill-gold i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f2c14e;
+  border: 2px solid var(--ink);
+}

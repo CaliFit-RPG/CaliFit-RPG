@@ -1,0 +1,68 @@
+.gear-sheet {
+  width: 940px;
+  margin: 0;
+  padding: 12px;
+  background: #efe1c4;
+  color: #2b1d12;
+  font: 14px/1.3 "Source Sans 3", sans-serif;
+}
+
+.gear-sheet h1,
+.gear-sheet h2 {
+  font-size: 16px;
+  margin: 12px 0 6px;
+}
+
+.gear-sheet .gear-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  width: 916px;
+  margin: 0 0 10px;
+}
+
+.gear-sheet #rand .gear-row {
+  flex-wrap: wrap;
+}
+
+.gear-figur {
+  --haut: #f6d2b4;
+  --kontur: #3a2416;
+  --haar-schatten: color-mix(in srgb, var(--haar) 78%, #3a2416);
+  --oberteil-schatten: color-mix(in srgb, var(--oberteil) 78%, #3a2416);
+  --hose-schatten: color-mix(in srgb, var(--hose) 78%, #3a2416);
+  --schuhe-schatten: color-mix(in srgb, var(--schuhe) 78%, #3a2416);
+  --band: #f2b31c;
+  --perle: #f15a12;
+  --wange: #f3907e;
+  height: var(--h);
+}
+
+.gear-figur svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+.kachel-rahmen {
+  display: inline-block;
+  border: 4px solid var(--selten, #8a8175);
+  border-radius: 10px;
+  background: #fffaf0;
+  line-height: 0;
+}
+
+.kachel-rahmen svg {
+  width: 72px;
+  height: 72px;
+  display: block;
+}
+
+.gear-caption {
+  font-size: 12px;
+}
+
+.gear-sheet .gear-row > .gear-caption {
+  width: 92px;
+  flex: none;
+}
